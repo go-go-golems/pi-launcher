@@ -102,3 +102,14 @@ Step 10: Phase 1 de-template repository and add Glazed root CLI skeleton
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/app/root.go — Glazed root command wiring
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/reference/02-diary.md — Implementation diary update
 
+
+## 2026-06-04
+
+Step 11: Phase 2 profile structs and strict YAML parser with tests
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/parse.go — Strict YAML parser
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/parse_test.go — Parsing tests
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/types.go — Profile schema structs
+

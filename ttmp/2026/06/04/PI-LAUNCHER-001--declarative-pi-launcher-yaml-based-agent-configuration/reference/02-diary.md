@@ -564,3 +564,55 @@ Started implementation by turning the generated `XXX` template into the `pi-laun
 - Commands run: `go get github.com/go-go-golems/glazed@latest gopkg.in/yaml.v3@latest github.com/spf13/cobra@latest`
 - Verification: `gofmt -w logcopter_generate.go cmd/pi-launcher/main.go pkg/app/root.go && go test ./... && go build ./cmd/pi-launcher`
 - Removed generated local binary: `rm -f pi-launcher`
+
+## Step 11: Phase 2 Implementation — Profile Structs and Strict YAML Parsing
+
+Implemented the raw YAML profile data model and strict parser. This establishes the first compiler stage: local profile file to typed Go struct. The parser uses `yaml.Decoder.KnownFields(true)` so stale or out-of-scope keys such as `settings` and `url` fail immediately.
+
+### Prompt Context
+
+**User prompt (verbatim):** (same as Step 9)
+
+**Assistant interpretation:** Continue implementation task by task after the Phase 1 checkpoint.
+
+**Inferred user intent:** Build the MVP in reviewable increments while keeping docs and tests in sync.
+
+**Commit (code):** TBD
+
+### What I did
+- Added `pkg/profile/types.go` with `Profile`, `ResourceBlock`, and `SessionBlock`.
+- Added `pkg/profile/parse.go` with `ParseProfile(path string)` using strict YAML parsing.
+- Added parse tests for minimal profile, full profile, unknown top-level field, unknown nested field, and invalid YAML.
+- Ran `gofmt` and `go test ./...` successfully.
+- Checked off Phase 2 tasks and updated the changelog.
+
+### Why
+- The launcher needs a stable raw profile model before path resolution, validation, or argv generation can be implemented.
+- Strict parsing enforces the MVP boundary: no `settings`, no remote `url`, no accidental misspelled fields.
+
+### What worked
+- `yaml.Decoder.KnownFields(true)` catches both unknown top-level and nested fields.
+- The test suite now documents accepted field names like `promptTemplates`, `extraArgs`, and `session.noSession`.
+
+### What didn't work
+- N/A.
+
+### What I learned
+- The strict parser is an effective guardrail against scope creep because unsupported YAML keys fail before any runtime behavior occurs.
+
+### What was tricky to build
+- The `contextFiles` field needs to be `*bool` so omitted and explicit `false` are distinguishable.
+
+### What warrants a second pair of eyes
+- Whether `ResourceBlock.Discovery` should default to `true` when omitted. As currently modeled, a present block with omitted `discovery` decodes to false; validation/resolution may need to treat zero value carefully or document it.
+
+### What should be done in the future
+- Implement resolution/validation and decide the exact defaulting semantics for `ResourceBlock.Discovery`.
+
+### Code review instructions
+- Review `pkg/profile/types.go` first to confirm schema names.
+- Review `pkg/profile/parse_test.go` for field-name and unknown-field behavior.
+- Validate with `go test ./...`.
+
+### Technical details
+- Commands run: `gofmt -w pkg/profile/types.go pkg/profile/parse.go pkg/profile/parse_test.go && go test ./...`

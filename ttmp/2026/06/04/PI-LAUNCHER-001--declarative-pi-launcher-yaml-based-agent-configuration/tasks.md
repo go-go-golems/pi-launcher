@@ -36,13 +36,13 @@
 
 ## Phase 2: Profile Parsing and Types
 
-- [ ] Create `pkg/profile/types.go` with refined schema: `provider`, `model`, `thinking`, `scopedModels`, `tools`, `excludeTools`, `noTools`, `noBuiltinTools`, resource blocks, `contextFiles`, `systemPrompt`, `appendSystemPrompt`, `mode`, `session`, `extraArgs`
-- [ ] Use `promptTemplates`, not `prompts`
-- [ ] Use `extraArgs`, not `args`
-- [ ] Use `session.noSession`, not `session.ephemeral`
-- [ ] Create `pkg/profile/parse.go` with strict YAML parsing via `yaml.Decoder.KnownFields(true)`
-- [ ] Return clear parse errors that include the profile path
-- [ ] Add parse tests: minimal valid profile, full valid profile, invalid YAML, unknown field
+- [x] Create `pkg/profile/types.go` with refined schema: `provider`, `model`, `thinking`, `scopedModels`, `tools`, `excludeTools`, `noTools`, `noBuiltinTools`, resource blocks, `contextFiles`, `systemPrompt`, `appendSystemPrompt`, `mode`, `session`, `extraArgs`
+- [x] Use `promptTemplates`, not `prompts`
+- [x] Use `extraArgs`, not `args`
+- [x] Use `session.noSession`, not `session.ephemeral`
+- [x] Create `pkg/profile/parse.go` with strict YAML parsing via `yaml.Decoder.KnownFields(true)`
+- [x] Return clear parse errors that include the profile path
+- [x] Add parse tests: minimal valid profile, full valid profile, invalid YAML, unknown field
 
 ## Phase 3: Path Resolution, Prompt Loading, and Validation Report
 
