@@ -80,3 +80,13 @@ Step 8: Add complete research logbook including external resources and ticket-lo
 
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/reference/04-complete-research-logbook-including-planning-artifacts.md — Expanded resource and planning artifact logbook
 
+
+## 2026-06-04
+
+Step 9: Align tasks.md with refined MVP guide before implementation
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/design-doc/02-mvp-plan-review-and-implementation-guide.md — Source of truth for updated tasks
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/tasks.md — Aligned phase/task list
+

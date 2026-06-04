@@ -6,78 +6,113 @@
 - [x] Research existing declarative pi tools: pi-agent-profile, pi-profiles, etc.
 - [x] Research non-coding uses of pi: OpenClaw, SDK embeddings, RPC backends
 - [x] Write design doc for intern onboarding
+- [x] Reduce original design to MVP scope: local explicit YAML only, no settings, no remote resources
+- [x] Write critique and replacement MVP implementation guide
+- [x] Write concise analysis/design playbook
 - [x] Write research logbook with resource evaluations
+- [x] Write complete research logbook including planning artifacts
 - [x] Write docmgr postmortem
 - [x] Upload documents to reMarkable
 - [x] Open docmgr GitHub issue #39 with gists
 
-## MVP Implementation — Phase 1: Go Scaffold (Day 1)
+## Implementation Source of Truth
 
-- [ ] Initialize Go module `github.com/go-go-golems/pi-launcher`
-- [ ] Add dependencies: glazed, yaml.v3
-- [ ] Create `cmd/pi-launcher/main.go` with glazed Cobra root command
-- [ ] Create package structure:
-  - `pkg/profile/profile.go` — struct definitions matching MVP schema
-  - `pkg/profile/parse.go` — YAML unmarshalling with strict mode
-  - `pkg/profile/validate.go` — path existence checks, mode validation
-  - `pkg/args/generate.go` — `profileToArgs` function
-  - `pkg/cmd/run.go` — `run` verb implementation
-  - `pkg/cmd/validate.go` — `validate` verb implementation
+- [ ] Use `design-doc/02-mvp-plan-review-and-implementation-guide.md` as the implementation source of truth
+- [ ] Keep `tasks.md` aligned with doc 02 when schema/package decisions change
+- [ ] Continue appending implementation diary entries in `reference/02-diary.md`
+- [ ] Commit focused checkpoints with `ttmp/` updates included
 
-## MVP Implementation — Phase 2: Profile Structs & Parsing (Day 1–2)
+## Phase 1: De-template Repository and Root CLI
 
-- [ ] Define `Profile` struct with all MVP fields
-- [ ] Define `ModelConfig`, `ResourceConfig`, `SessionConfig` structs
-- [ ] Implement `ParseProfile(path string) (*Profile, error)`
-- [ ] Implement strict YAML parsing (unknown fields = error)
-- [ ] Implement path resolution helper: profile-relative to absolute
-- [ ] Implement `.md` file reader for system prompts
-- [ ] Write unit tests for parsing valid and invalid YAML
+- [ ] Rename module path from `github.com/go-go-golems/XXX` to `github.com/go-go-golems/pi-launcher`
+- [ ] Rename command directory `cmd/XXX` to `cmd/pi-launcher`
+- [ ] Replace `XXX` references in Makefile, goreleaser config, logcopter settings, README where relevant
+- [ ] Add dependencies: `github.com/go-go-golems/glazed`, `gopkg.in/yaml.v3`, Cobra if not already transitive
+- [ ] Create root command package `pkg/app/root.go`
+- [ ] Wire Glazed-style root logging with `logging.AddLoggingSectionToRootCommand`
+- [ ] Wire Glazed help system with `help.NewHelpSystem` and `help_cmd.SetupCobraRootCommand`
+- [ ] Create `cmd/pi-launcher/main.go` that calls the root command
+- [ ] Verify `go test ./...` and `go build ./cmd/pi-launcher` pass
 
-## MVP Implementation — Phase 3: `pi-launcher run` (Day 2–3)
+## Phase 2: Profile Parsing and Types
 
-- [ ] Implement `profileToArgs(profile, baseDir) ([]string, error)` matching pseudocode
-- [ ] Handle all model forms: provider+id, id-only, pattern
-- [ ] Handle tools: `--tools`, `--exclude-tools`, `--no-tools`, `--no-builtin-tools`
-- [ ] Handle resources: `--extension`, `--skill`, `--prompt-template`, `--theme` with absolute paths
-- [ ] Handle discovery flags: `--no-extensions`, `--no-skills`, `--no-prompt-templates`, `--no-themes`, `--no-context-files`
-- [ ] Handle system prompt: read `.md` files, pass literal strings
-- [ ] Handle append system prompt: same `.md`/literal rule
-- [ ] Handle mode: `--print`, `--mode json`, `--mode rpc`
-- [ ] Handle session: `--no-session`, `--name`, `--session-dir`
-- [ ] Handle thinking: `--thinking`
-- [ ] Pass through `args` slice as literal trailing arguments
-- [ ] Implement `--dry-run`: print shell-safe command string, exit 0
-- [ ] Implement `--verbose`: show resolved absolute paths
-- [ ] Spawn `pi` via `os/exec.CommandContext` with inherited stdio
-- [ ] Write unit tests for argument generation (table-driven)
+- [ ] Create `pkg/profile/types.go` with refined schema: `provider`, `model`, `thinking`, `scopedModels`, `tools`, `excludeTools`, `noTools`, `noBuiltinTools`, resource blocks, `contextFiles`, `systemPrompt`, `appendSystemPrompt`, `mode`, `session`, `extraArgs`
+- [ ] Use `promptTemplates`, not `prompts`
+- [ ] Use `extraArgs`, not `args`
+- [ ] Use `session.noSession`, not `session.ephemeral`
+- [ ] Create `pkg/profile/parse.go` with strict YAML parsing via `yaml.Decoder.KnownFields(true)`
+- [ ] Return clear parse errors that include the profile path
+- [ ] Add parse tests: minimal valid profile, full valid profile, invalid YAML, unknown field
 
-## MVP Implementation — Phase 4: `pi-launcher validate` (Day 3)
+## Phase 3: Path Resolution, Prompt Loading, and Validation Report
 
-- [ ] Parse YAML with strict unknown-field checking
-- [ ] Check every resource `Paths` entry exists (`os.Stat`)
-- [ ] Check `systemPrompt` exists if it ends in `.md`
-- [ ] Check every `appendSystemPrompt` `.md` entry exists
-- [ ] Validate `mode` is one of `interactive`, `print`, `json`, `rpc`
-- [ ] Validate `thinking` is one of pi's levels (off, minimal, low, medium, high, xhigh)
-- [ ] Validate no conflicting flags (e.g., `noTools: true` AND non-empty `tools`)
-- [ ] Return clear error messages with absolute paths attempted
-- [ ] Implement `--strict`: treat warnings as errors
-- [ ] Write unit tests for validation scenarios
+- [ ] Create `pkg/profile/resolve.go` with profile-relative path resolution
+- [ ] Ensure all relative paths resolve relative to the YAML file's directory, not process cwd
+- [ ] Implement markdown-or-literal rule for `systemPrompt` and `appendSystemPrompt`
+- [ ] Create `pkg/profile/validate.go` with `Finding` and `ValidationReport`
+- [ ] Validate `mode` enum: empty, `interactive`, `print`, `json`, `rpc`
+- [ ] Validate `thinking` enum: empty, `off`, `minimal`, `low`, `medium`, `high`, `xhigh`
+- [ ] Validate conflicts: `noTools` with `tools`; `noTools` with `noBuiltinTools` warning or handled dominance
+- [ ] Validate all local resource paths exist: extensions, skills, prompt templates, themes
+- [ ] Validate markdown prompt files exist and are readable
+- [ ] Add validation tests for missing paths, invalid enum, and conflicts
 
-## MVP Implementation — Phase 5: Tests & Docs (Day 4–5)
+## Phase 4: Launch Plan Generation and Dry-run
 
-- [ ] Integration test: mock `pi` script that echoes argv, verify full command generation
-- [ ] Add glazed help pages for `run` and `validate` verbs
-- [ ] Write README.md with:
-  - Installation instructions
-  - Two example profiles (`coding.yaml`, `review.yaml`)
-  - `pi-launcher run ./profile.yaml --dry-run` example
-  - `pi-launcher validate ./profile.yaml` example
-- [ ] Add `Makefile` targets: `build`, `test`, `lint`
-- [ ] Run `gofmt`, `golangci-lint`
-- [ ] Verify `go test ./...` passes
-- [ ] Commit with clean history
+- [ ] Create `pkg/launch/plan.go` with `LaunchPlan{Executable,Cwd,Args,Env}`
+- [ ] Create `pkg/launch/generate.go` that converts `ResolvedProfile` to deterministic pi argv
+- [ ] Enforce deterministic argument order from doc 02
+- [ ] Map `provider` to `--provider`
+- [ ] Map `model` to `--model`
+- [ ] Map `thinking` to `--thinking`
+- [ ] Map `scopedModels` to comma-joined `--models`
+- [ ] Map tools/excludeTools/noTools/noBuiltinTools to pi tool flags
+- [ ] Map resource discovery and paths to pi resource flags
+- [ ] Map `contextFiles: false` to `--no-context-files`
+- [ ] Map system prompt text to `--system-prompt`
+- [ ] Map append system prompts to repeated `--append-system-prompt`
+- [ ] Map `mode: print/json/rpc` to pi mode flags; `interactive` emits no mode flag
+- [ ] Map session options to `--no-session`, `--name`, `--session-dir`
+- [ ] Append `extraArgs` verbatim after generated flags
+- [ ] Append CLI prompt arguments after `extraArgs`
+- [ ] Create `pkg/launch/dryrun.go` with shell-safe one-line rendering and verbose resolved-path output
+- [ ] Add table-driven launch plan tests
+
+## Phase 5: `validate` Command
+
+- [ ] Implement `pkg/commands/validate.go` as a Glazed row-emitting command
+- [ ] Define settings with `glazed` tags for `profile` and `strict`
+- [ ] Emit one row per validation finding with fields: severity, code, field, path, message
+- [ ] Emit an `ok` row when there are no findings
+- [ ] Return non-zero on errors; with `--strict`, return non-zero on warnings too
+- [ ] Build the command with `cli.BuildCobraCommandFromCommand`
+- [ ] Add command tests or integration smoke for human and JSON output
+
+## Phase 6: `run` Command
+
+- [ ] Implement `pkg/commands/run.go` as custom Cobra command, not forced Glazed row output
+- [ ] Accept `run <profile.yaml> [prompt...]`
+- [ ] Add `--dry-run`, `--verbose`, `--pi`, and `--cwd` flags if useful
+- [ ] Parse, resolve, validate, and generate launch plan
+- [ ] On validation errors, print clear findings and do not spawn pi
+- [ ] In dry-run, print executable, cwd, argv vector, and shell-safe command
+- [ ] In normal mode, spawn pi with inherited stdin/stdout/stderr via `os/exec.CommandContext`
+- [ ] Return pi's exit status appropriately
+- [ ] Add integration test using a mock `pi` executable earlier in PATH
+
+## Phase 7: Examples, Help, and tmux Smoke Tests
+
+- [ ] Add `examples/review.yaml`
+- [ ] Add `examples/minimal-print.yaml`
+- [ ] Add README usage for `validate`, `run --dry-run`, and mock pi testing
+- [ ] Add Glazed help docs for `validate`
+- [ ] Run `gofmt -w ./cmd ./pkg`
+- [ ] Run `go test ./...`
+- [ ] Run `go build ./cmd/pi-launcher`
+- [ ] Test `pi-launcher validate ./examples/review.yaml`
+- [ ] Test `pi-launcher run ./examples/review.yaml --dry-run`
+- [ ] Test in tmux with a mock `pi` executable to verify subprocess handoff and argv capture
+- [ ] Commit final MVP implementation checkpoint
 
 ## Post-MVP (Future Enhancements)
 

@@ -453,3 +453,53 @@ Since you have access to all of your little brother's thinking and reading and a
 
 ### Technical details
 - New doc path: `ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/reference/04-complete-research-logbook-including-planning-artifacts.md`
+
+## Step 9: Align Task List With Refined MVP Guide
+
+Before coding, rewrote `tasks.md` so it matches the refined implementation guide rather than the older draft plan. The task list now uses the current schema names (`provider`, `model`, `promptTemplates`, `extraArgs`, `session.noSession`) and current package boundaries (`profile`, `launch`, `commands`, `app`).
+
+### Prompt Context
+
+**User prompt (verbatim):** "Align tasks.md, then implement them task by task, committing at appropriate  intervals (ttmp included), keeping a detailed diary as you work. Test in tmux."
+
+**Assistant interpretation:** First synchronize the ticket's task tracker with the accepted design, then proceed implementation in focused commits with diary entries and tmux smoke tests.
+
+**Inferred user intent:** Prevent implementation from following stale tasks and ensure progress remains reviewable.
+
+**Commit (code):** TBD
+
+### What I did
+- Replaced the stale task list with a refined phased plan based on design doc 02.
+- Added an explicit "Implementation Source of Truth" section.
+- Split implementation into seven phases: de-template/root CLI, profile parsing, validation, launch generation, validate command, run command, examples/help/tmux smoke tests.
+- Updated changelog and ran `docmgr doctor`.
+
+### Why
+- The previous tasks still referenced stale names like `ModelConfig`, `ResourceConfig`, `args`, `prompts`, and `session.ephemeral`.
+- Starting implementation with stale tasks would create drift between docs and code.
+
+### What worked
+- The refined guide translated cleanly into implementation phases.
+- `docmgr task list` can now serve as a real implementation checklist.
+
+### What didn't work
+- N/A.
+
+### What I learned
+- The task file must be treated as executable project state, not just prose. If schema changes, tasks must change too.
+
+### What was tricky to build
+- N/A.
+
+### What warrants a second pair of eyes
+- Whether to include `--pi` and `--cwd` flags in `run`; they are marked "if useful" in tasks and should be decided during implementation.
+
+### What should be done in the future
+- Start Phase 1: de-template repo and root CLI.
+- Check off tasks using docmgr as each phase completes.
+
+### Code review instructions
+- Review `tasks.md` against `design-doc/02-mvp-plan-review-and-implementation-guide.md`.
+
+### Technical details
+- Updated file: `ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/tasks.md`
