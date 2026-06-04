@@ -172,3 +172,13 @@ Step 16: Phase 7 examples, README, help docs, mock-pi integration, and tmux vali
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/doc/topics/01-validate-command.md — Glazed help topic
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/exec_test.go — Mock pi integration test
 
+
+## 2026-06-04
+
+Step 17: Add embedded getting-started and user-guide Glazed help entries
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/doc/topics/02-user-guide.md — User guide help topic
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/doc/tutorials/01-getting-started.md — Getting started help tutorial
+

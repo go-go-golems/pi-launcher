@@ -909,3 +909,55 @@ Finished the MVP polish and validation phase. Added example YAML profiles, repla
 - Commands run: `gofmt -w ./cmd ./pkg && go test ./... && go build ./cmd/pi-launcher && ./pi-launcher validate ./examples/review.yaml && ./pi-launcher run ./examples/review.yaml --dry-run "review this repository" && rm -f pi-launcher`
 - Help smoke: `go run ./cmd/pi-launcher help validate-command | head -40`
 - tmux mock-pi test captured argv through `PI_LAUNCHER_TEST_ARGV` and returned `exit=0`.
+
+## Step 17: Add Embedded Getting Started and User Guide Help Entries
+
+Added the two broader Glazed help entries that were missing from the binary. Previously the binary had only the focused `validate-command` help page plus the repository README; it did not yet have a full getting-started tutorial or user guide exposed through `pi-launcher help`.
+
+### Prompt Context
+
+**User prompt (verbatim):** "add a user-guide and a getting-started glazed help entry doc to th ebinary, or did you already?"
+
+**Assistant interpretation:** Confirm whether broad help entries already exist and, if not, add them to the embedded Glazed docs.
+
+**Inferred user intent:** Make the CLI self-documenting for new users, not just documented in README files.
+
+**Commit (code):** TBD
+
+### What I did
+- Added `pkg/doc/tutorials/01-getting-started.md` with a step-by-step first-run workflow.
+- Added `pkg/doc/topics/02-user-guide.md` with profile schema, validation, run/dry-run behavior, argument ordering, and troubleshooting.
+- Verified slugs are unique: `getting-started`, `user-guide`, and `validate-command`.
+- Ran `go test ./...` successfully.
+- Verified both pages render with `go run ./cmd/pi-launcher help getting-started` and `go run ./cmd/pi-launcher help user-guide`.
+- Updated changelog.
+
+### Why
+- CLI help should support onboarding without requiring users to open the README.
+- `getting-started` and `user-guide` serve different needs: tutorial flow vs reference guidance.
+
+### What worked
+- Existing embedded help wiring in `pkg/doc/doc.go` and `pkg/app/root.go` picked up the new Markdown files automatically.
+- Both new slugs rendered through the binary.
+
+### What didn't work
+- N/A.
+
+### What I learned
+- The previous help-doc implementation was only partial: the binary had `validate-command`, but not a broader user-facing tutorial or guide.
+
+### What was tricky to build
+- The docs needed to stay aligned with strict MVP scope: one local YAML file, no profile registry, no remote resources, and no settings merge behavior.
+
+### What warrants a second pair of eyes
+- Confirm the user guide examples stay aligned with future schema changes.
+
+### What should be done in the future
+- Add command-specific help pages for `run` if the command grows more flags.
+
+### Code review instructions
+- Run `pi-launcher help getting-started` and `pi-launcher help user-guide`.
+- Review the new Markdown frontmatter for Glazed help fields and slug uniqueness.
+
+### Technical details
+- Commands run: `gofmt -w pkg/doc/doc.go pkg/app/root.go && go test ./... && go run ./cmd/pi-launcher help getting-started | head -30 && go run ./cmd/pi-launcher help user-guide | head -30`.
