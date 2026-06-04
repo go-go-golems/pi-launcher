@@ -90,3 +90,15 @@ Step 9: Align tasks.md with refined MVP guide before implementation
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/design-doc/02-mvp-plan-review-and-implementation-guide.md — Source of truth for updated tasks
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/tasks.md — Aligned phase/task list
 
+
+## 2026-06-04
+
+Step 10: Phase 1 de-template repository and add Glazed root CLI skeleton
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/cmd/pi-launcher/main.go — New application entrypoint
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/go.mod — Renamed module and added dependencies
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/app/root.go — Glazed root command wiring
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/reference/02-diary.md — Implementation diary update
+

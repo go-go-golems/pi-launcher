@@ -17,22 +17,22 @@
 
 ## Implementation Source of Truth
 
-- [ ] Use `design-doc/02-mvp-plan-review-and-implementation-guide.md` as the implementation source of truth
-- [ ] Keep `tasks.md` aligned with doc 02 when schema/package decisions change
-- [ ] Continue appending implementation diary entries in `reference/02-diary.md`
+- [x] Use `design-doc/02-mvp-plan-review-and-implementation-guide.md` as the implementation source of truth
+- [x] Keep `tasks.md` aligned with doc 02 when schema/package decisions change
+- [x] Continue appending implementation diary entries in `reference/02-diary.md`
 - [ ] Commit focused checkpoints with `ttmp/` updates included
 
 ## Phase 1: De-template Repository and Root CLI
 
-- [ ] Rename module path from `github.com/go-go-golems/XXX` to `github.com/go-go-golems/pi-launcher`
-- [ ] Rename command directory `cmd/XXX` to `cmd/pi-launcher`
-- [ ] Replace `XXX` references in Makefile, goreleaser config, logcopter settings, README where relevant
-- [ ] Add dependencies: `github.com/go-go-golems/glazed`, `gopkg.in/yaml.v3`, Cobra if not already transitive
-- [ ] Create root command package `pkg/app/root.go`
-- [ ] Wire Glazed-style root logging with `logging.AddLoggingSectionToRootCommand`
-- [ ] Wire Glazed help system with `help.NewHelpSystem` and `help_cmd.SetupCobraRootCommand`
-- [ ] Create `cmd/pi-launcher/main.go` that calls the root command
-- [ ] Verify `go test ./...` and `go build ./cmd/pi-launcher` pass
+- [x] Rename module path from `github.com/go-go-golems/XXX` to `github.com/go-go-golems/pi-launcher`
+- [x] Rename command directory `cmd/XXX` to `cmd/pi-launcher`
+- [x] Replace `XXX` references in Makefile, goreleaser config, logcopter settings, README where relevant
+- [x] Add dependencies: `github.com/go-go-golems/glazed`, `gopkg.in/yaml.v3`, Cobra if not already transitive
+- [x] Create root command package `pkg/app/root.go`
+- [x] Wire Glazed-style root logging with `logging.AddLoggingSectionToRootCommand`
+- [x] Wire Glazed help system with `help.NewHelpSystem` and `help_cmd.SetupCobraRootCommand`
+- [x] Create `cmd/pi-launcher/main.go` that calls the root command
+- [x] Verify `go test ./...` and `go build ./cmd/pi-launcher` pass
 
 ## Phase 2: Profile Parsing and Types
 

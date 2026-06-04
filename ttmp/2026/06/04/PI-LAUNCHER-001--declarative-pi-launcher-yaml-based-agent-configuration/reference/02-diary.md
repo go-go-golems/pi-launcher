@@ -503,3 +503,64 @@ Before coding, rewrote `tasks.md` so it matches the refined implementation guide
 
 ### Technical details
 - Updated file: `ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/tasks.md`
+
+## Step 10: Phase 1 Implementation — De-template Repository and Root CLI
+
+Started implementation by turning the generated `XXX` template into the `pi-launcher` application. This included renaming the Go module, moving the command directory, updating Makefile/release/logcopter references, adding Glazed/YAML/Cobra dependencies, and wiring a minimal Glazed-style root command with logging and help support.
+
+### Prompt Context
+
+**User prompt (verbatim):** (same as Step 9)
+
+**Assistant interpretation:** Implement the aligned tasks one phase at a time, committing focused checkpoints with ticket docs included.
+
+**Inferred user intent:** Build the MVP while preserving reviewable history and an implementation diary.
+
+**Commit (code):** TBD
+
+### What I did
+- Renamed module path from `github.com/go-go-golems/XXX` to `github.com/go-go-golems/pi-launcher`.
+- Moved `cmd/XXX/main.go` to `cmd/pi-launcher/main.go`.
+- Replaced `XXX` references in Makefile, goreleaser config, release workflow, AGENT.md, logcopter files, and README where the simple template substitution applied.
+- Fixed invalid Go package name in `logcopter_generate.go` after the template replacement produced `package pi-launcher`.
+- Added dependencies: `github.com/go-go-golems/glazed`, `gopkg.in/yaml.v3`, `github.com/spf13/cobra`.
+- Added `pkg/app/root.go` with Glazed logging and help root setup.
+- Updated `cmd/pi-launcher/main.go` to create and execute the root command.
+- Ran `gofmt`, `go test ./...`, and `go build ./cmd/pi-launcher` successfully.
+
+### Why
+- The repo was still a template. Implementation could not proceed cleanly until module path, command path, and root wiring were real.
+- Glazed root setup belongs at the root before subcommands are added.
+
+### What worked
+- Workspace-local Glazed dependency resolved successfully via `go get`.
+- The minimal root command compiled and tested cleanly.
+
+### What didn't work
+- A broad text replacement changed the root package declaration in `logcopter_generate.go` to invalid `package pi-launcher`. Fixed manually to `package pi_launcher`.
+- `go build ./cmd/pi-launcher` created a local binary named `pi-launcher`; removed it before committing.
+
+### What I learned
+- The template replacement must be followed by a grep/build pass because module names and Go package names have different naming rules.
+- Root command setup can be committed before any business logic; this is a good Phase 1 boundary.
+
+### What was tricky to build
+- The main sharp edge was the hyphenated binary/module name vs. underscore package name for root-level generated files.
+
+### What warrants a second pair of eyes
+- Release workflow and goreleaser config were updated mechanically and may need human review before actual release use.
+- Whether `logcopter_generate.go` should remain at root with `package pi_launcher` or be moved/removed later.
+
+### What should be done in the future
+- Implement Phase 2 profile parsing and strict YAML tests.
+- Add actual command registration once `validate` and `run` exist.
+
+### Code review instructions
+- Start with `pkg/app/root.go` and `cmd/pi-launcher/main.go`.
+- Check template substitutions in `Makefile`, `.goreleaser.yaml`, and `.github/workflows/release.yaml`.
+- Validate with `go test ./...` and `go build ./cmd/pi-launcher`.
+
+### Technical details
+- Commands run: `go get github.com/go-go-golems/glazed@latest gopkg.in/yaml.v3@latest github.com/spf13/cobra@latest`
+- Verification: `gofmt -w logcopter_generate.go cmd/pi-launcher/main.go pkg/app/root.go && go test ./... && go build ./cmd/pi-launcher`
+- Removed generated local binary: `rm -f pi-launcher`
