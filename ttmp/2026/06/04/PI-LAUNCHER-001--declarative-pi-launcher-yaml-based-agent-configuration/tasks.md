@@ -98,21 +98,21 @@
 - [x] In dry-run, print executable, cwd, argv vector, and shell-safe command
 - [x] In normal mode, spawn pi with inherited stdin/stdout/stderr via `os/exec.CommandContext`
 - [x] Return pi's exit status appropriately
-- [ ] Add integration test using a mock `pi` executable earlier in PATH
+- [x] Add integration test using a mock `pi` executable earlier in PATH
 
 ## Phase 7: Examples, Help, and tmux Smoke Tests
 
-- [ ] Add `examples/review.yaml`
-- [ ] Add `examples/minimal-print.yaml`
-- [ ] Add README usage for `validate`, `run --dry-run`, and mock pi testing
-- [ ] Add Glazed help docs for `validate`
-- [ ] Run `gofmt -w ./cmd ./pkg`
-- [ ] Run `go test ./...`
-- [ ] Run `go build ./cmd/pi-launcher`
-- [ ] Test `pi-launcher validate ./examples/review.yaml`
-- [ ] Test `pi-launcher run ./examples/review.yaml --dry-run`
-- [ ] Test in tmux with a mock `pi` executable to verify subprocess handoff and argv capture
-- [ ] Commit final MVP implementation checkpoint
+- [x] Add `examples/review.yaml`
+- [x] Add `examples/minimal-print.yaml`
+- [x] Add README usage for `validate`, `run --dry-run`, and mock pi testing
+- [x] Add Glazed help docs for `validate`
+- [x] Run `gofmt -w ./cmd ./pkg`
+- [x] Run `go test ./...`
+- [x] Run `go build ./cmd/pi-launcher`
+- [x] Test `pi-launcher validate ./examples/review.yaml`
+- [x] Test `pi-launcher run ./examples/review.yaml --dry-run`
+- [x] Test in tmux with a mock `pi` executable to verify subprocess handoff and argv capture
+- [x] Commit final MVP implementation checkpoint
 
 ## Post-MVP (Future Enhancements)
 

@@ -6,6 +6,7 @@ import (
 	"github.com/go-go-golems/glazed/pkg/help"
 	help_cmd "github.com/go-go-golems/glazed/pkg/help/cmd"
 	"github.com/go-go-golems/pi-launcher/pkg/commands"
+	"github.com/go-go-golems/pi-launcher/pkg/doc"
 	"github.com/spf13/cobra"
 )
 
@@ -27,6 +28,9 @@ func NewRootCommand() (*cobra.Command, error) {
 	}
 
 	helpSystem := help.NewHelpSystem()
+	if err := doc.AddDocToHelpSystem(helpSystem); err != nil {
+		return nil, err
+	}
 	help_cmd.SetupCobraRootCommand(helpSystem, rootCmd)
 
 	validateCmd, err := commands.NewValidateCommand()

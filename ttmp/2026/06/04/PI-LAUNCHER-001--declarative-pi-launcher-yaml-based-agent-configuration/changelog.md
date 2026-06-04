@@ -159,3 +159,16 @@ Step 15: Phase 6 custom Cobra run command with dry-run and subprocess execution
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/commands/run_test.go — Run helper tests
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/exec.go — Subprocess executor
 
+
+## 2026-06-04
+
+Step 16: Phase 7 examples, README, help docs, mock-pi integration, and tmux validation
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/README.md — MVP usage documentation
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples/minimal-print.yaml — Minimal profile example
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples/review.yaml — Review profile example
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/doc/topics/01-validate-command.md — Glazed help topic
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/exec_test.go — Mock pi integration test
+

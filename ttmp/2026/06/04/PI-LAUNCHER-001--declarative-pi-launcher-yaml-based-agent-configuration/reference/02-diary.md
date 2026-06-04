@@ -846,3 +846,66 @@ Implemented `pi-launcher run` as a custom Cobra command rather than forcing it t
 ### Technical details
 - Commands run: `gofmt -w pkg/commands/run.go pkg/commands/run_test.go pkg/app/root.go pkg/launch/exec.go && go test ./... && go build ./cmd/pi-launcher && rm -f pi-launcher`
 - Smoke: `go run ./cmd/pi-launcher run "$tmpdir/profile.yaml" --dry-run "hello world"`
+
+## Step 16: Phase 7 Implementation — Examples, Help, Mock-pi Integration, and tmux Validation
+
+Finished the MVP polish and validation phase. Added example YAML profiles, replaced the template README with pi-launcher usage documentation, embedded a Glazed help topic, added mock-pi subprocess integration coverage, and verified subprocess handoff in tmux.
+
+### Prompt Context
+
+**User prompt (verbatim):** (same as Step 9)
+
+**Assistant interpretation:** Complete the remaining implementation tasks, including examples, documentation, automated tests, and terminal subprocess validation.
+
+**Inferred user intent:** Produce a reviewable MVP that is documented, tested, and known to behave correctly in an interactive terminal setting.
+
+**Commit (code):** TBD
+
+### What I did
+- Added `examples/review.yaml` and `examples/minimal-print.yaml`.
+- Rewrote `README.md` with MVP scope, commands, profile schema, dry-run usage, and mock-pi testing instructions.
+- Added embedded Glazed help docs in `pkg/doc` and `pkg/doc/topics/01-validate-command.md`.
+- Registered docs in the root help system.
+- Added `pkg/launch/exec_test.go` with a mock `pi` executable earlier in PATH.
+- Ran `go test ./...`, `go build ./cmd/pi-launcher`, `validate`, `run --dry-run`, and `help validate-command` successfully.
+- Ran a tmux subprocess handoff test with a mock `pi`; it captured expected argv and exit code 0.
+- Checked off final implementation tasks and updated changelog.
+
+### Why
+- Examples and help make the MVP discoverable.
+- Mock-pi integration validates subprocess execution without invoking the real agent.
+- tmux validation checks the interactive handoff path under a terminal multiplexer, as requested.
+
+### What worked
+- `validate ./examples/review.yaml` emitted an `ok` row.
+- `run ./examples/review.yaml --dry-run` produced the expected deterministic argv.
+- The tmux mock-pi test captured: `cwd=/.../examples`, `argc=5`, `--model`, `claude-sonnet-4`, `--print`, `--no-session`, and `tmux prompt`.
+- `help validate-command` displayed the embedded help page.
+
+### What didn't work
+- Initial mock-pi integration test accidentally invoked the real `pi` binary. Go's `exec.Command` resolves the executable using the parent process PATH, not the `cmd.Env` override used for the child. The fix was to use `t.Setenv("PATH", ...)` before calling `ExecuteLaunchPlan`.
+
+### What I learned
+- PATH-sensitive subprocess tests must set the parent test process environment when the executable name is not an absolute path.
+
+### What was tricky to build
+- The mock-pi integration test needed to validate both PATH lookup and child environment behavior. The executable lookup and child env are two separate mechanisms in Go's `os/exec`.
+
+### What warrants a second pair of eyes
+- README profile schema should be compared against doc 02 one more time during review.
+- The final behavior intentionally ignores resource blocks with `discovery: true` and empty `paths`; it does not emit explicit enable-discovery flags because pi discovery is the default.
+
+### What should be done in the future
+- Upload the final implementation diary/report bundle to reMarkable if desired.
+- Consider adding CI workflow updates once the MVP API settles.
+
+### Code review instructions
+- Start with examples and README to understand intended behavior.
+- Review `pkg/doc` help registration.
+- Review `pkg/launch/exec_test.go` for subprocess behavior.
+- Validate with `go test ./...`, `go build ./cmd/pi-launcher`, `./pi-launcher validate ./examples/review.yaml`, and `./pi-launcher run ./examples/review.yaml --dry-run "review this repository"`.
+
+### Technical details
+- Commands run: `gofmt -w ./cmd ./pkg && go test ./... && go build ./cmd/pi-launcher && ./pi-launcher validate ./examples/review.yaml && ./pi-launcher run ./examples/review.yaml --dry-run "review this repository" && rm -f pi-launcher`
+- Help smoke: `go run ./cmd/pi-launcher help validate-command | head -40`
+- tmux mock-pi test captured argv through `PI_LAUNCHER_TEST_ARGV` and returned `exit=0`.

@@ -1,0 +1,41 @@
+name: review
+
+provider: anthropic
+model: claude-sonnet-4
+thinking: medium
+
+scopedModels:
+  - anthropic/claude-sonnet-4
+  - gpt-4o
+
+tools:
+  - read
+  - grep
+  - find
+  - ls
+
+excludeTools:
+  - ask_question
+
+extensions:
+  discovery: true
+  paths: []
+
+skills:
+  discovery: true
+  paths: []
+
+promptTemplates:
+  discovery: true
+  paths: []
+
+themes:
+  discovery: true
+  paths: []
+
+contextFiles: true
+mode: print
+
+session:
+  noSession: true
+  name: review

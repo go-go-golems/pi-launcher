@@ -1,0 +1,5 @@
+name: minimal-print
+model: claude-sonnet-4
+mode: print
+session:
+  noSession: true
