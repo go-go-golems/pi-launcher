@@ -216,3 +216,16 @@ Step 20: Add playful persona example profiles with validating local prompt/theme
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples/fun-rubber-duck.yaml — Tool-free rubber duck example
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples/fun-zen-gardener.yaml — Refactoring gardener example
 
+
+## 2026-06-04
+
+Step 21: Add extensions.sources for pi package sources and document skills behavior
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples/package-sources.yaml — Package source example
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/generate.go — Map extension sources to --extension
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/resolve.go — Extension source resolution
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/types.go — ResourceBlock sources schema
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/validate.go — Source validation and unsupported non-extension sources
+

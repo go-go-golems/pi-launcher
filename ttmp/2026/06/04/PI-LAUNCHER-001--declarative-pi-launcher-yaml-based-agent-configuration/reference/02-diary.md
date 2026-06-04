@@ -1141,3 +1141,60 @@ Added several more interesting example profiles that demonstrate pi-launcher con
 
 ### Technical details
 - Commands run: `for f in examples/fun-*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json; done && make lint test`.
+
+## Step 21: Add `extensions.sources` for Pi Package Sources
+
+Implemented first-class support for temporary pi package sources through `extensions.sources`. These sources map to pi's repeatable `--extension/-e` flag, which is the documented mechanism for loading npm/git/local pi packages for the current run.
+
+### Prompt Context
+
+**User prompt (verbatim):** "ok, do the sources. what about skills?"
+
+**Assistant interpretation:** Add source-style package loading to the YAML schema and clarify how package-provided skills should be represented.
+
+**Inferred user intent:** Avoid raw `extraArgs` for common npm/git package loading while keeping skill loading behavior clear.
+
+**Commit (code):** TBD
+
+### What I did
+- Added `sources` to `ResourceBlock`.
+- Added `ResolvedProfile.ExtensionSources` and resolution logic that passes through npm/git/url sources while resolving local sources relative to the profile file.
+- Mapped `extensions.sources` to repeated `--extension` flags in launch generation.
+- Added validation for local extension sources and explicit errors for `sources` under `skills`, `promptTemplates`, and `themes` to avoid silent no-ops.
+- Added tests for source resolution, validation, and launch argv generation.
+- Added `examples/package-sources.yaml` with the requested npm package sources and comments explaining package-provided skills.
+- Updated README and embedded user guide docs.
+- Validated all examples and ran `make lint test`.
+- Smoke-tested dry-run output for `examples/package-sources.yaml`.
+
+### Why
+- Pi documents `--extension/-e <source>` as the temporary package loading mechanism. Package sources can contain extensions, skills, prompt templates, and themes through the package manifest.
+- Local standalone skills still use `skills.paths` because Pi documents `--skill <path>`, not `--skill npm:...`.
+
+### What worked
+- `extensions.sources` emits repeated `--extension` flags for npm sources.
+- The package-sources example validates without installing remote packages because validation checks syntax/local path shape, not remote availability.
+
+### What didn't work
+- N/A.
+
+### What I learned
+- The name `--extension` is broader than local extension files in Pi: it is also the temporary pi package source flag.
+
+### What was tricky to build
+- Avoiding ambiguity for skills was the main design point. Accepting `skills.sources` would imply `--skill npm:...` support that Pi docs do not advertise. The implementation rejects non-extension `sources` and explains that package-provided skills are loaded via `extensions.sources`.
+
+### What warrants a second pair of eyes
+- Confirm whether future Pi versions add package-source support to `--skill`, `--prompt-template`, or `--theme`; if they do, the current validation rule should be revisited.
+
+### What should be done in the future
+- Add a dedicated help topic for package sources if users rely on this heavily.
+
+### Code review instructions
+- Review `pkg/profile/resolve.go`, `pkg/profile/validate.go`, and `pkg/launch/generate.go`.
+- Review `examples/package-sources.yaml` for the user-facing schema.
+- Validate with `GOWORK=off go run ./cmd/pi-launcher run examples/package-sources.yaml --dry-run "hello"` and `make lint test`.
+
+### Technical details
+- Validation: `for f in examples/package-sources.yaml examples/*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json >/dev/null; done && make lint test`.
+- Dry-run smoke: `GOWORK=off go run ./cmd/pi-launcher run examples/package-sources.yaml --dry-run "hello"`.

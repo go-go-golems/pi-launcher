@@ -13,6 +13,7 @@ type ResolvedProfile struct {
 	ProfilePath         string
 	ProfileDir          string
 	ExtensionPaths      []string
+	ExtensionSources    []string
 	SkillPaths          []string
 	PromptTemplatePaths []string
 	ThemePaths          []string
@@ -36,6 +37,7 @@ func ResolveProfile(profilePath string, p *Profile) (*ResolvedProfile, error) {
 	}
 
 	r.ExtensionPaths = resolveResourcePaths(r.ProfileDir, p.Extensions)
+	r.ExtensionSources = resolveExtensionSources(r.ProfileDir, p.Extensions)
 	r.SkillPaths = resolveResourcePaths(r.ProfileDir, p.Skills)
 	r.PromptTemplatePaths = resolveResourcePaths(r.ProfileDir, p.PromptTemplates)
 	r.ThemePaths = resolveResourcePaths(r.ProfileDir, p.Themes)
@@ -87,6 +89,33 @@ func resolveResourcePaths(profileDir string, block *ResourceBlock) []string {
 		paths = append(paths, ResolvePath(profileDir, path))
 	}
 	return paths
+}
+
+func resolveExtensionSources(profileDir string, block *ResourceBlock) []string {
+	if block == nil {
+		return nil
+	}
+	sources := make([]string, 0, len(block.Sources))
+	for _, source := range block.Sources {
+		if IsPackageSource(source) {
+			sources = append(sources, source)
+			continue
+		}
+		sources = append(sources, ResolvePath(profileDir, source))
+	}
+	return sources
+}
+
+// IsPackageSource reports whether source is a pi package source that should be
+// passed through without filesystem resolution.
+func IsPackageSource(source string) bool {
+	trimmed := strings.TrimSpace(source)
+	return strings.HasPrefix(trimmed, "npm:") ||
+		strings.HasPrefix(trimmed, "git:") ||
+		strings.HasPrefix(trimmed, "https://") ||
+		strings.HasPrefix(trimmed, "http://") ||
+		strings.HasPrefix(trimmed, "ssh://") ||
+		strings.HasPrefix(trimmed, "git://")
 }
 
 func resolvePromptValue(profileDir, field, value string) (string, []Finding) {

@@ -40,6 +40,27 @@ func TestResolveProfilePathsAreRelativeToProfileDir(t *testing.T) {
 	}
 }
 
+func TestResolveProfileExtensionSources(t *testing.T) {
+	dir := t.TempDir()
+	profilePath := filepath.Join(dir, "profile.yaml")
+	p := &Profile{Extensions: &ResourceBlock{Sources: []string{"npm:pi-provider-umans", "./local-package"}}}
+
+	r, err := ResolveProfile(profilePath, p)
+	if err != nil {
+		t.Fatalf("ResolveProfile: %v", err)
+	}
+	if len(r.ExtensionSources) != 2 {
+		t.Fatalf("expected 2 sources, got %#v", r.ExtensionSources)
+	}
+	if r.ExtensionSources[0] != "npm:pi-provider-umans" {
+		t.Fatalf("expected npm source to pass through, got %q", r.ExtensionSources[0])
+	}
+	wantLocal := filepath.Join(dir, "local-package")
+	if r.ExtensionSources[1] != wantLocal {
+		t.Fatalf("expected local source %q, got %q", wantLocal, r.ExtensionSources[1])
+	}
+}
+
 func TestResolveProfileReadsMarkdownPrompts(t *testing.T) {
 	dir := t.TempDir()
 	profilePath := filepath.Join(dir, "profile.yaml")
@@ -130,6 +151,44 @@ func TestValidateResolvedProfileMissingResourcePath(t *testing.T) {
 	}
 	if len(report.Findings) != 2 {
 		t.Fatalf("expected 2 findings, got %d: %#v", len(report.Findings), report.Findings)
+	}
+}
+
+func TestValidateResolvedProfileExtensionSources(t *testing.T) {
+	dir := t.TempDir()
+	localSource := filepath.Join(dir, "local-package")
+	if err := os.Mkdir(localSource, 0o755); err != nil {
+		t.Fatalf("mkdir source: %v", err)
+	}
+	r := &ResolvedProfile{
+		Raw:              &Profile{},
+		ProfilePath:      filepath.Join(dir, "profile.yaml"),
+		ExtensionSources: []string{"npm:pi-provider-umans", localSource, filepath.Join(dir, "missing-package")},
+	}
+
+	report := ValidateResolvedProfile(r)
+	if !report.HasErrors() {
+		t.Fatal("expected missing local source error")
+	}
+	if len(report.Findings) != 1 || report.Findings[0].Code != "source_not_found" {
+		t.Fatalf("unexpected findings: %#v", report.Findings)
+	}
+}
+
+func TestValidateResolvedProfileRejectsSourcesOutsideExtensions(t *testing.T) {
+	r := &ResolvedProfile{
+		Raw: &Profile{
+			Skills: &ResourceBlock{Sources: []string{"npm:skill-package"}},
+		},
+		ProfilePath: "profile.yaml",
+	}
+
+	report := ValidateResolvedProfile(r)
+	if !report.HasErrors() {
+		t.Fatal("expected unsupported sources error")
+	}
+	if report.Findings[0].Code != "unsupported_sources_field" {
+		t.Fatalf("unexpected finding: %#v", report.Findings[0])
 	}
 }
 

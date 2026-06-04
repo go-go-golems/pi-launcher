@@ -87,6 +87,10 @@ func ValidateResolvedProfile(r *ResolvedProfile) ValidationReport {
 	}
 
 	report.checkPaths("extensions.paths", r.ExtensionPaths, "extension path does not exist")
+	report.checkExtensionSources(r.ExtensionSources)
+	report.checkUnsupportedSources("skills.sources", p.Skills)
+	report.checkUnsupportedSources("promptTemplates.sources", p.PromptTemplates)
+	report.checkUnsupportedSources("themes.sources", p.Themes)
 	report.checkPaths("skills.paths", r.SkillPaths, "skill path does not exist")
 	report.checkPaths("promptTemplates.paths", r.PromptTemplatePaths, "prompt template path does not exist")
 	report.checkPaths("themes.paths", r.ThemePaths, "theme path does not exist")
@@ -107,5 +111,25 @@ func (r *ValidationReport) checkPaths(field string, paths []string, message stri
 		if _, err := os.Stat(path); err != nil {
 			r.addError("path_not_found", fmt.Sprintf("%s[%d]", field, i), path, message)
 		}
+	}
+}
+
+func (r *ValidationReport) checkExtensionSources(sources []string) {
+	for i, source := range sources {
+		if IsPackageSource(source) {
+			continue
+		}
+		if _, err := os.Stat(source); err != nil {
+			r.addError("source_not_found", fmt.Sprintf("extensions.sources[%d]", i), source, "local extension source does not exist")
+		}
+	}
+}
+
+func (r *ValidationReport) checkUnsupportedSources(field string, block *ResourceBlock) {
+	if block == nil || len(block.Sources) == 0 {
+		return
+	}
+	for i, source := range block.Sources {
+		r.addError("unsupported_sources_field", fmt.Sprintf("%s[%d]", field, i), source, "sources are only supported under extensions; use paths for local skills, prompt templates, and themes")
 	}
 }

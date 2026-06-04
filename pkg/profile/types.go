@@ -29,6 +29,7 @@ type Profile struct {
 type ResourceBlock struct {
 	Discovery *bool    `yaml:"discovery"`
 	Paths     []string `yaml:"paths"`
+	Sources   []string `yaml:"sources"`
 }
 
 // DisableDiscovery reports whether this block explicitly disables pi discovery.

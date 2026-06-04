@@ -119,9 +119,13 @@ extensions:
   discovery: false
   paths:
     - ./extensions/review-gate.ts
+  sources:
+    - npm:pi-provider-umans
 ```
 
 `paths` must be local filesystem paths. Relative paths are resolved relative to the profile file. `discovery: false` disables pi's default discovery for that resource type. If `discovery` is omitted, pi's default behavior is preserved.
+
+`extensions.sources` maps to pi's repeatable `--extension/-e` source flag. Sources can be npm specs, git specs, URLs, or local package paths. Package sources can contain extensions, skills, prompt templates, and themes through their package manifest. For local standalone skills, keep using `skills.paths`; for skills bundled in an npm/git pi package, use `extensions.sources` to load the package.
 
 ## Prompt text fields
 
