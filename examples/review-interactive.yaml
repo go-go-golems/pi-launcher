@@ -36,6 +36,10 @@ excludeTools:
 extensions:
   discovery: true
   paths: []
+  # sources are passed as repeated --extension flags.
+  # This loads the Umans provider package for the current run.
+  sources:
+    - npm:pi-provider-umans
 skills:
   discovery: true
   paths: []

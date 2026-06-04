@@ -11,7 +11,19 @@ provider: umans
 model: glm-5.1
 
 # mode: print emits --print for a one-shot, shareable clown response.
-# mode: print
+mode: print
+
+skills:
+  discovery: false
+  paths: []
+
+extensions:
+  discovery: false
+  paths: []
+  # sources are passed as repeated --extension flags.
+  # This loads the Umans provider package for the current run.
+  sources:
+    - npm:pi-provider-umans
 
 # thinking maps to --thinking. medium keeps the profile thoughtful without
 # making the example too heavyweight.

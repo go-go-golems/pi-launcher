@@ -7,6 +7,13 @@ name: fun-noir-detective
 provider: umans
 model: glm-5.1
 
+# extensions.sources maps to pi's --extension/-e source flag.
+# The Umans provider package is loaded temporarily for this run.
+extensions:
+  discovery: true
+  sources:
+    - npm:pi-provider-umans
+
 # interactive mode is selected by omitting mode. pi-launcher emits no mode flag,
 # leaving pi in its default terminal UI for a longer investigation.
 

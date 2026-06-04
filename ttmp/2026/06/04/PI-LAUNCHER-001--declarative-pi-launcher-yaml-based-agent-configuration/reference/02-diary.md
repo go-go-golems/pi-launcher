@@ -1198,3 +1198,56 @@ Implemented first-class support for temporary pi package sources through `extens
 ### Technical details
 - Validation: `for f in examples/package-sources.yaml examples/*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json >/dev/null; done && make lint test`.
 - Dry-run smoke: `GOWORK=off go run ./cmd/pi-launcher run examples/package-sources.yaml --dry-run "hello"`.
+
+## Step 22: Load `npm:pi-provider-umans` in Every Example
+
+Updated the example catalog so each YAML profile explicitly loads the Umans provider package through `extensions.sources`. This makes the examples self-contained with respect to the requested default provider/model pair: `provider: umans`, `model: glm-5.1`, and package source `npm:pi-provider-umans`.
+
+### Prompt Context
+
+**User prompt (verbatim):** "Update the examples and have them load \"npm:pi-provider-umans\""
+
+**Assistant interpretation:** Add `npm:pi-provider-umans` to the examples using the newly implemented `extensions.sources` schema.
+
+**Inferred user intent:** Ensure copied example profiles load the provider package needed for the Umans/GLM setup without requiring users to remember an extra flag.
+
+**Commit (code):** TBD
+
+### What I did
+- Added `extensions.sources: [npm:pi-provider-umans]` to every example that did not already include it.
+- Preserved the existing multi-package `examples/package-sources.yaml` block.
+- Cleaned up comment placement so the generated comments live inside the `extensions` block.
+- Validated every `examples/*.yaml` file.
+- Ran `make lint test` successfully.
+- Updated changelog.
+
+### Why
+- Examples should be copy/paste-ready for the default Umans provider workflow.
+- `extensions.sources` is now the first-class pi-launcher way to express temporary package loading.
+
+### What worked
+- All examples validate successfully.
+- The Makefile lint/test gate still passes.
+
+### What didn't work
+- The first insertion pass put source comments after some top-level comments while still parsing as YAML. I normalized the blocks so the comments are visually inside `extensions` before validation and commit.
+
+### What I learned
+- Automated edits to commented YAML need to treat comments as structural documentation, not just syntactic whitespace.
+
+### What was tricky to build
+- Some examples already had `extensions` blocks and some did not. The edit had to preserve hand-written examples, especially the existing multi-package `package-sources.yaml`.
+
+### What warrants a second pair of eyes
+- Confirm whether examples that intentionally disable extension discovery should still load `npm:pi-provider-umans`. Current behavior is yes: `discovery: false` disables discovery but explicit `sources` still load.
+
+### What should be done in the future
+- Add `make validate-examples` to keep the example catalog checked in CI.
+
+### Code review instructions
+- Inspect `examples/*.yaml` for `extensions.sources` and comments.
+- Validate with `for f in examples/*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json >/dev/null; done`.
+- Run `make lint test`.
+
+### Technical details
+- Commands run: `for f in examples/*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json >/dev/null; done && make lint test`.

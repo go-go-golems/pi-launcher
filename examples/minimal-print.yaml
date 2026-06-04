@@ -18,6 +18,13 @@ provider: umans
 # glm-5.1 is the default model used by these examples.
 model: glm-5.1
 
+# extensions.sources maps to pi's --extension/-e source flag.
+# The Umans provider package is loaded temporarily for this run.
+extensions:
+  discovery: true
+  sources:
+    - npm:pi-provider-umans
+
 # mode controls how pi is launched.
 # - interactive or omitted: no mode flag, pi owns the terminal UI
 # - print: --print, useful for one-shot prompt output

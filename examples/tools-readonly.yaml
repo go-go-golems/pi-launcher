@@ -6,6 +6,13 @@
 name: tools-readonly
 provider: umans
 model: glm-5.1
+
+# extensions.sources maps to pi's --extension/-e source flag.
+# The Umans provider package is loaded temporarily for this run.
+extensions:
+  discovery: true
+  sources:
+    - npm:pi-provider-umans
 mode: print
 
 # tools emits --tools with a comma-joined allow-list.

@@ -229,3 +229,12 @@ Step 21: Add extensions.sources for pi package sources and document skills behav
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/types.go — ResourceBlock sources schema
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/validate.go — Source validation and unsupported non-extension sources
 
+
+## 2026-06-04
+
+Step 22: Update all example YAMLs to load npm:pi-provider-umans via extensions.sources
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples — All example profiles load npm:pi-provider-umans
+
