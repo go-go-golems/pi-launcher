@@ -1,0 +1,48 @@
+{
+  "name": "pi-agent-profile",
+  "version": "1.0.3",
+  "description": "Run Pi from declarative YAML agent profiles",
+  "main": "dist/index.js",
+  "scripts": {
+    "test": "npm run check",
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "check": "tsc --noEmit",
+    "prepublishOnly": "npm run build && npm run check"
+  },
+  "keywords": [
+    "pi",
+    "cli",
+    "yaml"
+  ],
+  "author": "David Gasquez",
+  "license": "ISC",
+  "type": "module",
+  "bin": {
+    "pi-profile": "dist/index.js"
+  },
+  "dependencies": {
+    "commander": "^14.0.3",
+    "js-yaml": "^4.1.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^25.9.1",
+    "tsx": "^4.22.3",
+    "typescript": "^6.0.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/davidgasquez/pi-agent-profile.git"
+  },
+  "bugs": {
+    "url": "https://github.com/davidgasquez/pi-agent-profile/issues"
+  },
+  "homepage": "https://github.com/davidgasquez/pi-agent-profile#readme",
+  "files": [
+    "dist",
+    "examples",
+    "README.md"
+  ]
+}

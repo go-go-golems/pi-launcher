@@ -1,0 +1,34 @@
+[
+  {
+    "name": "cute-assistant.system.md",
+    "path": "examples/cute-assistant.system.md",
+    "sha": "00a1ba3415dbbe4c77d8fbb94a2d80ae8f935ece",
+    "size": 140,
+    "url": "https://api.github.com/repos/davidgasquez/pi-agent-profile/contents/examples/cute-assistant.system.md?ref=main",
+    "html_url": "https://github.com/davidgasquez/pi-agent-profile/blob/main/examples/cute-assistant.system.md",
+    "git_url": "https://api.github.com/repos/davidgasquez/pi-agent-profile/git/blobs/00a1ba3415dbbe4c77d8fbb94a2d80ae8f935ece",
+    "download_url": "https://raw.githubusercontent.com/davidgasquez/pi-agent-profile/main/examples/cute-assistant.system.md",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/davidgasquez/pi-agent-profile/contents/examples/cute-assistant.system.md?ref=main",
+      "git": "https://api.github.com/repos/davidgasquez/pi-agent-profile/git/blobs/00a1ba3415dbbe4c77d8fbb94a2d80ae8f935ece",
+      "html": "https://github.com/davidgasquez/pi-agent-profile/blob/main/examples/cute-assistant.system.md"
+    }
+  },
+  {
+    "name": "cute-assistant.yaml",
+    "path": "examples/cute-assistant.yaml",
+    "sha": "8124124d06c79afc1c6502d63ce2b18553eb2420",
+    "size": 360,
+    "url": "https://api.github.com/repos/davidgasquez/pi-agent-profile/contents/examples/cute-assistant.yaml?ref=main",
+    "html_url": "https://github.com/davidgasquez/pi-agent-profile/blob/main/examples/cute-assistant.yaml",
+    "git_url": "https://api.github.com/repos/davidgasquez/pi-agent-profile/git/blobs/8124124d06c79afc1c6502d63ce2b18553eb2420",
+    "download_url": "https://raw.githubusercontent.com/davidgasquez/pi-agent-profile/main/examples/cute-assistant.yaml",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/davidgasquez/pi-agent-profile/contents/examples/cute-assistant.yaml?ref=main",
+      "git": "https://api.github.com/repos/davidgasquez/pi-agent-profile/git/blobs/8124124d06c79afc1c6502d63ce2b18553eb2420",
+      "html": "https://github.com/davidgasquez/pi-agent-profile/blob/main/examples/cute-assistant.yaml"
+    }
+  }
+]

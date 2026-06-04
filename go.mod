@@ -2,6 +2,8 @@ module github.com/go-go-golems/XXX
 
 go 1.25.0
 
+toolchain go1.26.4
+
 require github.com/go-go-golems/logcopter v0.1.0
 
 require (

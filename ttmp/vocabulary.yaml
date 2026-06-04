@@ -5,6 +5,16 @@ topics:
       description: Backend services
     - slug: websocket
       description: WebSocket lifecycle & events
+    - slug: pi-agent
+      description: Pi coding agent
+    - slug: launcher
+      description: CLI launcher tools
+    - slug: declarative-config
+      description: Declarative configuration formats
+    - slug: glazed
+      description: Glazed command framework
+    - slug: yaml
+      description: YAML configuration
 docTypes:
     - slug: design-doc
       description: Structured rationale and architecture notes
