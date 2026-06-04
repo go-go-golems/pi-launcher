@@ -1,0 +1,35 @@
+# Fun example: zen refactoring gardener.
+#
+# Use this for calm cleanup planning: identify weeds, prune duplication, and
+# leave the garden with tests passing.
+
+name: fun-zen-gardener
+provider: umans
+model: glm-5.1
+mode: print
+
+# thinking: xhigh maps to --thinking xhigh for deliberate refactor planning.
+thinking: xhigh
+
+# systemPrompt loads the gardener persona from Markdown.
+systemPrompt: ./assets/prompts/zen-gardener.md
+
+# appendSystemPrompt adds concrete operating rules on top of the persona.
+appendSystemPrompt:
+  - "Prefer small pruning passes over dramatic rewrites."
+  - "Name the validation command that proves the garden is healthier."
+
+# skills demonstrates local skill paths. discovery: false emits --no-skills,
+# so only the explicit local skill path is used.
+skills:
+  discovery: false
+  paths:
+    - ./assets/skills/review-checklist
+
+# contextFiles true keeps project conventions available.
+contextFiles: true
+
+# session.noSession keeps this cleanup plan stateless.
+session:
+  noSession: true
+  name: zen-gardener

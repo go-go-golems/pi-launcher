@@ -1085,3 +1085,59 @@ Updated the example corpus so YAML examples default to `provider: umans` and `mo
 
 ### Technical details
 - Commands run: `for f in examples/*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json; done && make lint test`.
+
+## Step 20: Add Playful Persona Example Profiles
+
+Added several more interesting example profiles that demonstrate pi-launcher configuration through playful assistant personas. These examples keep the same self-documenting YAML-comment style, but make the catalog more fun and memorable than only review and validation profiles.
+
+### Prompt Context
+
+**User prompt (verbatim):** "make a few fun examples that are more interesting than that, like a clown example, etc..."
+
+**Assistant interpretation:** Expand the examples catalog with whimsical, copyable profiles that still validate and teach real fields.
+
+**Inferred user intent:** Make the project more approachable and show that profiles can encode tone/persona as well as technical launch flags.
+
+**Commit (code):** TBD
+
+### What I did
+- Added `examples/fun-clown-coach.yaml` with a playful debugging coach persona.
+- Added `examples/fun-noir-detective.yaml` for dramatic bug investigations.
+- Added `examples/fun-pirate-docs.yaml` for entertaining documentation review.
+- Added `examples/fun-rubber-duck.yaml` as a tool-free thinking partner.
+- Added `examples/fun-zen-gardener.yaml` for calm refactoring planning.
+- Added local prompt assets and placeholder themes needed by the examples.
+- Validated every new `examples/fun-*.yaml` profile.
+- Ran `make lint test` successfully.
+- Updated changelog.
+
+### Why
+- Fun examples make the profile format easier to explore and remember.
+- Persona examples exercise useful fields such as `systemPrompt`, `appendSystemPrompt`, `themes`, `noTools`, `contextFiles`, `session`, and `thinking`.
+
+### What worked
+- All new examples validate successfully with `GOWORK=off go run ./cmd/pi-launcher validate ... --output json`.
+- The full Makefile gate passes.
+
+### What didn't work
+- N/A.
+
+### What I learned
+- Persona examples are a good way to document the difference between mode, tools, prompts, and resources without feeling like dry reference material.
+
+### What was tricky to build
+- The examples needed to stay whimsical while remaining practical and technically accurate. The prompt assets keep persona text out of the YAML while still demonstrating path-based prompt loading.
+
+### What warrants a second pair of eyes
+- Whether the persona examples are playful enough without being too distracting for a professional README/examples directory.
+
+### What should be done in the future
+- Add a generated examples index if the catalog grows much larger.
+
+### Code review instructions
+- Review `examples/fun-*.yaml` and `examples/assets/prompts/*.md`.
+- Validate with `for f in examples/fun-*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json; done`.
+- Run `make lint test`.
+
+### Technical details
+- Commands run: `for f in examples/fun-*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json; done && make lint test`.

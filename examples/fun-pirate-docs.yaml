@@ -1,0 +1,40 @@
+# Fun example: pirate documentation editor.
+#
+# Use this to make README or help-page review more entertaining while keeping
+# technical edits accurate and readable.
+
+name: fun-pirate-docs
+provider: umans
+model: glm-5.1
+mode: print
+
+# systemPrompt uses a local Markdown prompt file. The persona asks for a light
+# pirate voice, not unreadable gimmick prose.
+systemPrompt: ./assets/prompts/pirate-docs.md
+
+# promptTemplates demonstrates a reusable local prompt template. discovery:
+# false emits --no-prompt-templates before adding this explicit template path.
+promptTemplates:
+  discovery: false
+  paths:
+    - ./assets/prompt-templates/bug-report.md
+
+# tools allow-list is documentation friendly: read/search/list only.
+tools:
+  - read
+  - grep
+  - find
+  - ls
+
+# excludeTools removes human-interruption tools from the example flow.
+excludeTools:
+  - ask_question
+
+# extraArgs are passed verbatim after generated flags and before CLI prompt
+# arguments. This is the escape hatch for pi flags not represented in YAML yet.
+extraArgs:
+  - --verbose
+
+session:
+  noSession: true
+  name: pirate-docs

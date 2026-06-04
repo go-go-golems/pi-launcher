@@ -203,3 +203,16 @@ Step 19: Switch example YAMLs to umans/glm-5.1 and add commented reference examp
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples — Commented example YAMLs and local validation assets
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/doc — Updated embedded help examples
 
+
+## 2026-06-04
+
+Step 20: Add playful persona example profiles with validating local prompt/theme assets
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples/fun-clown-coach.yaml — Playful debugging coach example
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples/fun-noir-detective.yaml — Noir bug investigation example
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples/fun-pirate-docs.yaml — Pirate documentation editor example
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples/fun-rubber-duck.yaml — Tool-free rubber duck example
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples/fun-zen-gardener.yaml — Refactoring gardener example
+

@@ -1,0 +1,27 @@
+# Fun example: rubber duck debugging partner.
+#
+# This profile is intentionally tool-free. It is for thinking out loud, not for
+# letting the agent inspect or change the repository.
+
+name: fun-rubber-duck
+provider: umans
+model: glm-5.1
+mode: print
+
+# systemPrompt points at the rubber-duck behavior guide.
+systemPrompt: ./assets/prompts/rubber-duck.md
+
+# noTools emits --no-tools. Do not combine it with tools; validation rejects
+# that conflict because noTools dominates all tool selection.
+noTools: true
+
+# contextFiles false emits --no-context-files. The duck should respond only to
+# what the user says in the prompt.
+contextFiles: false
+
+# thinking: low keeps the profile lightweight and conversational.
+thinking: low
+
+session:
+  noSession: true
+  name: rubber-duck

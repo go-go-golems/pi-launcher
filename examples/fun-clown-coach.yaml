@@ -1,0 +1,47 @@
+# Fun example: debugging clown coach.
+#
+# Use this when you want the agent to make debugging feel less grim while still
+# producing concrete commands and next steps.
+
+# name is human metadata only. The MVP still requires this explicit file path.
+name: fun-clown-coach
+
+# provider/model map to --provider and --model.
+provider: umans
+model: glm-5.1
+
+# mode: print emits --print for a one-shot, shareable clown response.
+# mode: print
+
+# thinking maps to --thinking. medium keeps the profile thoughtful without
+# making the example too heavyweight.
+thinking: medium
+
+# systemPrompt points at a Markdown file. pi-launcher loads the file and passes
+# the contents as --system-prompt.
+systemPrompt: ./assets/prompts/clown-coach.md
+
+# appendSystemPrompt can mix inline text and Markdown paths. Each entry becomes
+# one --append-system-prompt flag.
+appendSystemPrompt:
+  - "Use at most one clown emoji. The code review still matters more than the bit."
+  - "Always include a tiny 'circus checklist' of validation steps."
+
+# themes.paths become --theme flags. This file is a local placeholder so the
+# example validates out of the box.
+themes:
+  discovery: true
+  paths:
+    - ./assets/themes/circus.json
+
+# tools allow-list keeps the clown focused on reading/searching rather than
+# editing files during the first pass.
+tools:
+  - read
+  - grep
+  - find
+  - ls
+
+# noSession makes this a stateless one-shot act.
+session:
+  name: clown-coach

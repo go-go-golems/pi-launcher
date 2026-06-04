@@ -1,0 +1,38 @@
+# Fun example: noir bug detective.
+#
+# Use this profile for investigating suspicious failures with dramatic narration
+# and very precise technical evidence.
+
+name: fun-noir-detective
+provider: umans
+model: glm-5.1
+
+# interactive mode is selected by omitting mode. pi-launcher emits no mode flag,
+# leaving pi in its default terminal UI for a longer investigation.
+
+# thinking: high maps to --thinking high for deeper bug investigation.
+thinking: high
+
+# systemPrompt loads the detective persona from Markdown.
+systemPrompt: ./assets/prompts/noir-detective.md
+
+# contextFiles true/omitted lets pi read normal repo context files such as
+# AGENTS.md. This is useful for investigations that need project conventions.
+contextFiles: true
+
+# scopedModels maps to --models. Keep glm-5.1 first, with an alternate model
+# available inside pi if model switching is desired.
+scopedModels:
+  - umans/glm-5.1
+  - openai/gpt-4o
+
+# Resource discovery stays enabled, and a noir theme placeholder is added.
+themes:
+  discovery: true
+  paths:
+    - ./assets/themes/noir.json
+
+# session.name maps to --name. noSession is omitted, so pi may persist the case
+# file under its normal session behavior.
+session:
+  name: case-file-bug-hunt
