@@ -59,24 +59,24 @@
 
 ## Phase 4: Launch Plan Generation and Dry-run
 
-- [ ] Create `pkg/launch/plan.go` with `LaunchPlan{Executable,Cwd,Args,Env}`
-- [ ] Create `pkg/launch/generate.go` that converts `ResolvedProfile` to deterministic pi argv
-- [ ] Enforce deterministic argument order from doc 02
-- [ ] Map `provider` to `--provider`
-- [ ] Map `model` to `--model`
-- [ ] Map `thinking` to `--thinking`
-- [ ] Map `scopedModels` to comma-joined `--models`
-- [ ] Map tools/excludeTools/noTools/noBuiltinTools to pi tool flags
-- [ ] Map resource discovery and paths to pi resource flags
-- [ ] Map `contextFiles: false` to `--no-context-files`
-- [ ] Map system prompt text to `--system-prompt`
-- [ ] Map append system prompts to repeated `--append-system-prompt`
-- [ ] Map `mode: print/json/rpc` to pi mode flags; `interactive` emits no mode flag
-- [ ] Map session options to `--no-session`, `--name`, `--session-dir`
-- [ ] Append `extraArgs` verbatim after generated flags
-- [ ] Append CLI prompt arguments after `extraArgs`
-- [ ] Create `pkg/launch/dryrun.go` with shell-safe one-line rendering and verbose resolved-path output
-- [ ] Add table-driven launch plan tests
+- [x] Create `pkg/launch/plan.go` with `LaunchPlan{Executable,Cwd,Args,Env}`
+- [x] Create `pkg/launch/generate.go` that converts `ResolvedProfile` to deterministic pi argv
+- [x] Enforce deterministic argument order from doc 02
+- [x] Map `provider` to `--provider`
+- [x] Map `model` to `--model`
+- [x] Map `thinking` to `--thinking`
+- [x] Map `scopedModels` to comma-joined `--models`
+- [x] Map tools/excludeTools/noTools/noBuiltinTools to pi tool flags
+- [x] Map resource discovery and paths to pi resource flags
+- [x] Map `contextFiles: false` to `--no-context-files`
+- [x] Map system prompt text to `--system-prompt`
+- [x] Map append system prompts to repeated `--append-system-prompt`
+- [x] Map `mode: print/json/rpc` to pi mode flags; `interactive` emits no mode flag
+- [x] Map session options to `--no-session`, `--name`, `--session-dir`
+- [x] Append `extraArgs` verbatim after generated flags
+- [x] Append CLI prompt arguments after `extraArgs`
+- [x] Create `pkg/launch/dryrun.go` with shell-safe one-line rendering and verbose resolved-path output
+- [x] Add table-driven launch plan tests
 
 ## Phase 5: `validate` Command
 

@@ -674,3 +674,60 @@ Implemented the second compiler stage: raw `Profile` to `ResolvedProfile` plus `
 
 ### Technical details
 - Commands run: `gofmt -w pkg/profile/types.go pkg/profile/parse_test.go pkg/profile/resolve.go pkg/profile/validate.go pkg/profile/resolve_validate_test.go && go test ./...`
+
+## Step 13: Phase 4 Implementation — Launch Plan Generation and Dry-run Rendering
+
+Implemented the third compiler stage: `ResolvedProfile` to deterministic `LaunchPlan`. This stage maps the refined YAML schema onto pi's CLI flags in a stable order, appends prompt arguments after generated and extra arguments, and provides a shell-safe dry-run renderer.
+
+### Prompt Context
+
+**User prompt (verbatim):** (same as Step 9)
+
+**Assistant interpretation:** Continue implementation with deterministic argv generation before command wiring.
+
+**Inferred user intent:** Build the launcher's core compiler behavior and cover it with tests before integrating it into CLI commands.
+
+**Commit (code):** TBD
+
+### What I did
+- Added `pkg/launch/plan.go` with `LaunchPlan` and generation `Options`.
+- Added `pkg/launch/generate.go` to map provider, model, thinking, scopedModels, tools, resources, contextFiles, prompts, mode, session, extraArgs, and prompt args into pi argv.
+- Added `pkg/launch/dryrun.go` with shell-safe rendering and human-readable dry-run output.
+- Added table-driven tests for deterministic argument order, `noTools` dominance, mode behavior, and shell quoting.
+- Fixed a test failure caused by nil vs empty slice comparison.
+- Ran `gofmt` and `go test ./...` successfully.
+- Checked off Phase 4 tasks and updated changelog.
+
+### Why
+- Command handlers should be thin wrappers over a tested launch-plan generator.
+- Deterministic argv order makes dry-runs reviewable and tests stable.
+
+### What worked
+- The compiler-stage separation paid off: launch generation could be tested without Cobra, Glazed, or subprocesses.
+- `ResourceBlock.DisableDiscovery()` cleanly handles tri-state discovery semantics.
+
+### What didn't work
+- Initial mode test expected `nil` args for interactive/default mode, while generator produced an empty slice. The behavior is equivalent; the test was corrected to treat both as empty.
+
+### What I learned
+- Dry-run output is an API. Keeping `ShellCommand` separate from `PrintDryRun` makes it easy to test quoting independently.
+
+### What was tricky to build
+- Argument order matters. The generator intentionally orders flags by semantic groups rather than struct field iteration.
+
+### What warrants a second pair of eyes
+- Whether `extraArgs` should appear before or after prompt args. Current behavior: generated flags, extraArgs, then prompt args.
+- Whether dry-run should redact API keys if a future profile field passes sensitive values.
+
+### What should be done in the future
+- Wire `validate` to emit `Finding` rows.
+- Wire `run` to build a launch plan and either dry-run or execute it.
+
+### Code review instructions
+- Start with `pkg/launch/generate.go`.
+- Confirm the ordering matches doc 02.
+- Review `pkg/launch/generate_test.go` for expected argv behavior.
+- Validate with `go test ./...`.
+
+### Technical details
+- Commands run: `gofmt -w pkg/launch/plan.go pkg/launch/generate.go pkg/launch/dryrun.go pkg/launch/generate_test.go && go test ./...`

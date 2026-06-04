@@ -124,3 +124,15 @@ Step 12: Phase 3 profile path resolution, prompt loading, validation report, and
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/resolve_validate_test.go — Resolution and validation tests
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/validate.go — Validation report and findings
 
+
+## 2026-06-04
+
+Step 13: Phase 4 deterministic launch plan generation and dry-run rendering with tests
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/dryrun.go — Dry-run shell rendering
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/generate.go — ResolvedProfile to pi argv
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/generate_test.go — Launch plan tests
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/plan.go — LaunchPlan model
+
