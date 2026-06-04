@@ -616,3 +616,61 @@ Implemented the raw YAML profile data model and strict parser. This establishes 
 
 ### Technical details
 - Commands run: `gofmt -w pkg/profile/types.go pkg/profile/parse.go pkg/profile/parse_test.go && go test ./...`
+
+## Step 12: Phase 3 Implementation — Path Resolution, Prompt Loading, and Validation Report
+
+Implemented the second compiler stage: raw `Profile` to `ResolvedProfile` plus `ValidationReport`. Profile-relative paths now resolve against the YAML file's directory, markdown prompt files are loaded into prompt text, and validation findings capture enum errors, conflicts, missing resources, and prompt-file read failures.
+
+### Prompt Context
+
+**User prompt (verbatim):** (same as Step 9)
+
+**Assistant interpretation:** Continue the MVP compiler pipeline by adding resolution and validation after strict parsing.
+
+**Inferred user intent:** Keep implementation aligned with the design invariants before moving to argv generation.
+
+**Commit (code):** TBD
+
+### What I did
+- Changed `ResourceBlock.Discovery` from `bool` to `*bool` so omitted discovery preserves pi defaults.
+- Added `pkg/profile/resolve.go` with `ResolvedProfile`, `ResolveProfile`, profile-relative path resolution, markdown path detection, and markdown prompt loading.
+- Added `pkg/profile/validate.go` with `Finding`, `ValidationReport`, severity constants, enum validation, conflict checks, and resource path checks.
+- Added tests for profile-relative path resolution, markdown prompt loading, missing prompt findings, enum/conflict validation, missing resource paths, and explicit discovery false semantics.
+- Ran `gofmt` and `go test ./...` successfully.
+- Checked off Phase 3 tasks and updated changelog.
+
+### Why
+- The launcher must validate local paths before spawning pi.
+- The key invariant is that resource paths are relative to the YAML file, not the caller's cwd.
+- `ResourceBlock.Discovery` needed tri-state semantics: omitted, true, false.
+
+### What worked
+- Path resolution tests make the profile-dir invariant explicit.
+- The validation report structure is now reusable by the future `validate` command.
+
+### What didn't work
+- The original `Discovery bool` shape was too lossy. It could not distinguish omitted from explicit false.
+
+### What I learned
+- YAML booleans that have meaningful false values often need pointer types in Go.
+- Prompt loading belongs in resolution, while resource existence checks belong in validation.
+
+### What was tricky to build
+- The markdown-or-literal rule has an unavoidable MVP edge case: any literal ending in `.md` is treated as a path. This is documented and acceptable for now.
+
+### What warrants a second pair of eyes
+- Whether prompt-file read failures should be produced during resolution (current behavior) or delayed entirely to validation.
+- Whether missing session dir parent should be a warning in MVP; not implemented yet.
+
+### What should be done in the future
+- Implement Phase 4 launch plan generation using `ResolvedProfile`.
+- Keep validation row output in `validate` command faithful to `Finding` fields.
+
+### Code review instructions
+- Review `pkg/profile/resolve.go` for path and prompt behavior.
+- Review `pkg/profile/validate.go` for finding codes and severity semantics.
+- Review `pkg/profile/resolve_validate_test.go` for expected behavior.
+- Validate with `go test ./...`.
+
+### Technical details
+- Commands run: `gofmt -w pkg/profile/types.go pkg/profile/parse_test.go pkg/profile/resolve.go pkg/profile/validate.go pkg/profile/resolve_validate_test.go && go test ./...`

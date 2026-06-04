@@ -113,3 +113,14 @@ Step 11: Phase 2 profile structs and strict YAML parser with tests
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/parse_test.go — Parsing tests
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/types.go — Profile schema structs
 
+
+## 2026-06-04
+
+Step 12: Phase 3 profile path resolution, prompt loading, validation report, and tests
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/resolve.go — Path resolution and markdown prompt loading
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/resolve_validate_test.go — Resolution and validation tests
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/validate.go — Validation report and findings
+

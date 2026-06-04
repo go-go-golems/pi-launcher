@@ -46,16 +46,16 @@
 
 ## Phase 3: Path Resolution, Prompt Loading, and Validation Report
 
-- [ ] Create `pkg/profile/resolve.go` with profile-relative path resolution
-- [ ] Ensure all relative paths resolve relative to the YAML file's directory, not process cwd
-- [ ] Implement markdown-or-literal rule for `systemPrompt` and `appendSystemPrompt`
-- [ ] Create `pkg/profile/validate.go` with `Finding` and `ValidationReport`
-- [ ] Validate `mode` enum: empty, `interactive`, `print`, `json`, `rpc`
-- [ ] Validate `thinking` enum: empty, `off`, `minimal`, `low`, `medium`, `high`, `xhigh`
-- [ ] Validate conflicts: `noTools` with `tools`; `noTools` with `noBuiltinTools` warning or handled dominance
-- [ ] Validate all local resource paths exist: extensions, skills, prompt templates, themes
-- [ ] Validate markdown prompt files exist and are readable
-- [ ] Add validation tests for missing paths, invalid enum, and conflicts
+- [x] Create `pkg/profile/resolve.go` with profile-relative path resolution
+- [x] Ensure all relative paths resolve relative to the YAML file's directory, not process cwd
+- [x] Implement markdown-or-literal rule for `systemPrompt` and `appendSystemPrompt`
+- [x] Create `pkg/profile/validate.go` with `Finding` and `ValidationReport`
+- [x] Validate `mode` enum: empty, `interactive`, `print`, `json`, `rpc`
+- [x] Validate `thinking` enum: empty, `off`, `minimal`, `low`, `medium`, `high`, `xhigh`
+- [x] Validate conflicts: `noTools` with `tools`; `noTools` with `noBuiltinTools` warning or handled dominance
+- [x] Validate all local resource paths exist: extensions, skills, prompt templates, themes
+- [x] Validate markdown prompt files exist and are readable
+- [x] Add validation tests for missing paths, invalid enum, and conflicts
 
 ## Phase 4: Launch Plan Generation and Dry-run
 

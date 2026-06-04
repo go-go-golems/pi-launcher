@@ -92,7 +92,7 @@ extraArgs:
 	if len(p.ScopedModels) != 2 {
 		t.Fatalf("expected 2 scoped models, got %d", len(p.ScopedModels))
 	}
-	if p.Extensions == nil || p.Extensions.Discovery || len(p.Extensions.Paths) != 1 {
+	if p.Extensions == nil || p.Extensions.Discovery == nil || *p.Extensions.Discovery || len(p.Extensions.Paths) != 1 {
 		t.Fatalf("unexpected extensions block: %#v", p.Extensions)
 	}
 	if p.ContextFiles == nil || *p.ContextFiles {

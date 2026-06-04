@@ -27,8 +27,14 @@ type Profile struct {
 // ResourceBlock describes local resource paths plus whether pi's discovery for
 // that resource type should remain enabled.
 type ResourceBlock struct {
-	Discovery bool     `yaml:"discovery"`
+	Discovery *bool    `yaml:"discovery"`
 	Paths     []string `yaml:"paths"`
+}
+
+// DisableDiscovery reports whether this block explicitly disables pi discovery.
+// Omitted discovery preserves pi's default behavior.
+func (r *ResourceBlock) DisableDiscovery() bool {
+	return r != nil && r.Discovery != nil && !*r.Discovery
 }
 
 // SessionBlock maps to pi's session-related CLI flags.
