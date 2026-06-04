@@ -20,7 +20,7 @@
 - [x] Use `design-doc/02-mvp-plan-review-and-implementation-guide.md` as the implementation source of truth
 - [x] Keep `tasks.md` aligned with doc 02 when schema/package decisions change
 - [x] Continue appending implementation diary entries in `reference/02-diary.md`
-- [ ] Commit focused checkpoints with `ttmp/` updates included
+- [x] Commit focused checkpoints with `ttmp/` updates included
 
 ## Phase 1: De-template Repository and Root CLI
 
