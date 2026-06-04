@@ -12,7 +12,6 @@ type ResolvedProfile struct {
 	Raw                 *Profile
 	ProfilePath         string
 	ProfileDir          string
-	ExtensionPaths      []string
 	ExtensionSources    []string
 	SkillPaths          []string
 	PromptTemplatePaths []string
@@ -36,7 +35,6 @@ func ResolveProfile(profilePath string, p *Profile) (*ResolvedProfile, error) {
 		ProfileDir:  filepath.Dir(absProfilePath),
 	}
 
-	r.ExtensionPaths = resolveResourcePaths(r.ProfileDir, p.Extensions)
 	r.ExtensionSources = resolveExtensionSources(r.ProfileDir, p.Extensions)
 	r.SkillPaths = resolveResourcePaths(r.ProfileDir, p.Skills)
 	r.PromptTemplatePaths = resolveResourcePaths(r.ProfileDir, p.PromptTemplates)
@@ -91,7 +89,7 @@ func resolveResourcePaths(profileDir string, block *ResourceBlock) []string {
 	return paths
 }
 
-func resolveExtensionSources(profileDir string, block *ResourceBlock) []string {
+func resolveExtensionSources(profileDir string, block *ExtensionBlock) []string {
 	if block == nil {
 		return nil
 	}

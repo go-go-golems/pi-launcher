@@ -16,7 +16,7 @@ func TestResolveProfilePathsAreRelativeToProfileDir(t *testing.T) {
 	}
 
 	p := &Profile{
-		Extensions: &ResourceBlock{Paths: []string{"../extensions/review.ts"}},
+		Extensions: &ExtensionBlock{Sources: []string{"../extensions/review.ts"}},
 		Skills:     &ResourceBlock{Paths: []string{"../skills/review"}},
 		Session:    &SessionBlock{Dir: "../sessions"},
 	}
@@ -27,8 +27,8 @@ func TestResolveProfilePathsAreRelativeToProfileDir(t *testing.T) {
 	}
 
 	wantExt := filepath.Join(dir, "extensions", "review.ts")
-	if r.ExtensionPaths[0] != wantExt {
-		t.Fatalf("expected extension path %q, got %q", wantExt, r.ExtensionPaths[0])
+	if r.ExtensionSources[0] != wantExt {
+		t.Fatalf("expected extension source %q, got %q", wantExt, r.ExtensionSources[0])
 	}
 	wantSkill := filepath.Join(dir, "skills", "review")
 	if r.SkillPaths[0] != wantSkill {
@@ -43,7 +43,7 @@ func TestResolveProfilePathsAreRelativeToProfileDir(t *testing.T) {
 func TestResolveProfileExtensionSources(t *testing.T) {
 	dir := t.TempDir()
 	profilePath := filepath.Join(dir, "profile.yaml")
-	p := &Profile{Extensions: &ResourceBlock{Sources: []string{"npm:pi-provider-umans", "./local-package"}}}
+	p := &Profile{Extensions: &ExtensionBlock{Sources: []string{"npm:pi-provider-umans", "./local-package"}}}
 
 	r, err := ResolveProfile(profilePath, p)
 	if err != nil {
@@ -141,7 +141,6 @@ func TestValidateResolvedProfileMissingResourcePath(t *testing.T) {
 	r := &ResolvedProfile{
 		Raw:                 &Profile{},
 		ProfilePath:         filepath.Join(dir, "profile.yaml"),
-		ExtensionPaths:      []string{filepath.Join(dir, "missing.ts")},
 		PromptTemplatePaths: []string{filepath.Join(dir, "missing-prompt.md")},
 	}
 
@@ -149,8 +148,8 @@ func TestValidateResolvedProfileMissingResourcePath(t *testing.T) {
 	if !report.HasErrors() {
 		t.Fatal("expected validation errors")
 	}
-	if len(report.Findings) != 2 {
-		t.Fatalf("expected 2 findings, got %d: %#v", len(report.Findings), report.Findings)
+	if len(report.Findings) != 1 {
+		t.Fatalf("expected 1 finding, got %d: %#v", len(report.Findings), report.Findings)
 	}
 }
 
@@ -172,23 +171,6 @@ func TestValidateResolvedProfileExtensionSources(t *testing.T) {
 	}
 	if len(report.Findings) != 1 || report.Findings[0].Code != "source_not_found" {
 		t.Fatalf("unexpected findings: %#v", report.Findings)
-	}
-}
-
-func TestValidateResolvedProfileRejectsSourcesOutsideExtensions(t *testing.T) {
-	r := &ResolvedProfile{
-		Raw: &Profile{
-			Skills: &ResourceBlock{Sources: []string{"npm:skill-package"}},
-		},
-		ProfilePath: "profile.yaml",
-	}
-
-	report := ValidateResolvedProfile(r)
-	if !report.HasErrors() {
-		t.Fatal("expected unsupported sources error")
-	}
-	if report.Findings[0].Code != "unsupported_sources_field" {
-		t.Fatalf("unexpected finding: %#v", report.Findings[0])
 	}
 }
 

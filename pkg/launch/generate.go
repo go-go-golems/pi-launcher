@@ -52,10 +52,10 @@ func GenerateLaunchPlan(r *profile.ResolvedProfile, promptArgs []string, options
 		}
 	}
 
-	appendResourceArgs(&args, p.Extensions, r.ExtensionPaths, r.ExtensionSources, "--no-extensions", "--extension")
-	appendResourceArgs(&args, p.Skills, r.SkillPaths, nil, "--no-skills", "--skill")
-	appendResourceArgs(&args, p.PromptTemplates, r.PromptTemplatePaths, nil, "--no-prompt-templates", "--prompt-template")
-	appendResourceArgs(&args, p.Themes, r.ThemePaths, nil, "--no-themes", "--theme")
+	appendExtensionArgs(&args, p.Extensions, r.ExtensionSources)
+	appendResourceArgs(&args, p.Skills, r.SkillPaths, "--no-skills", "--skill")
+	appendResourceArgs(&args, p.PromptTemplates, r.PromptTemplatePaths, "--no-prompt-templates", "--prompt-template")
+	appendResourceArgs(&args, p.Themes, r.ThemePaths, "--no-themes", "--theme")
 
 	if p.ContextFiles != nil && !*p.ContextFiles {
 		args = append(args, "--no-context-files")
@@ -98,7 +98,19 @@ func GenerateLaunchPlan(r *profile.ResolvedProfile, promptArgs []string, options
 	}
 }
 
-func appendResourceArgs(args *[]string, block *profile.ResourceBlock, paths []string, sources []string, disableFlag string, pathFlag string) {
+func appendExtensionArgs(args *[]string, block *profile.ExtensionBlock, sources []string) {
+	if block == nil {
+		return
+	}
+	if block.DisableDiscovery() {
+		*args = append(*args, "--no-extensions")
+	}
+	for _, source := range sources {
+		*args = append(*args, "--extension", source)
+	}
+}
+
+func appendResourceArgs(args *[]string, block *profile.ResourceBlock, paths []string, disableFlag string, pathFlag string) {
 	if block == nil {
 		return
 	}
@@ -107,8 +119,5 @@ func appendResourceArgs(args *[]string, block *profile.ResourceBlock, paths []st
 	}
 	for _, path := range paths {
 		*args = append(*args, pathFlag, path)
-	}
-	for _, source := range sources {
-		*args = append(*args, pathFlag, source)
 	}
 }

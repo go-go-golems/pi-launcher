@@ -44,7 +44,7 @@ func TestBuildLaunchPlanValidationFindings(t *testing.T) {
 	dir := t.TempDir()
 	profilePath := filepath.Join(dir, "profile.yaml")
 	if err := os.WriteFile(profilePath, []byte(`extensions:
-  paths:
+  sources:
     - ./missing.ts
 `), 0o644); err != nil {
 		t.Fatalf("write profile: %v", err)
@@ -64,15 +64,15 @@ func TestPrintFindings(t *testing.T) {
 	err := PrintFindings(&b, []profile.Finding{{
 		Severity: profile.SeverityError,
 		Code:     "path_not_found",
-		Field:    "extensions.paths[0]",
-		Path:     "/tmp/missing.ts",
-		Message:  "extension path does not exist",
+		Field:    "skills.paths[0]",
+		Path:     "/tmp/missing-skill",
+		Message:  "skill path does not exist",
 	}})
 	if err != nil {
 		t.Fatalf("PrintFindings: %v", err)
 	}
 	out := b.String()
-	for _, expected := range []string{"error path_not_found extensions.paths[0]", "/tmp/missing.ts", "extension path does not exist"} {
+	for _, expected := range []string{"error path_not_found skills.paths[0]", "/tmp/missing-skill", "skill path does not exist"} {
 		if !strings.Contains(out, expected) {
 			t.Fatalf("expected %q in output %q", expected, out)
 		}

@@ -1251,3 +1251,59 @@ Updated the example catalog so each YAML profile explicitly loads the Umans prov
 
 ### Technical details
 - Commands run: `for f in examples/*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json >/dev/null; done && make lint test`.
+
+## Step 23: Remove `extensions.paths` in Favor of `extensions.sources`
+
+Removed `extensions.paths` from the accepted schema and migrated examples/docs to use `extensions.sources` only. Paths are still supported for `skills`, `promptTemplates`, and `themes`, because those pi flags remain path-based.
+
+### Prompt Context
+
+**User prompt (verbatim):** "alright,remove extensions.paths (fromexamples too)"
+
+**Assistant interpretation:** Make extension loading source-based only and remove extension path examples/acceptance.
+
+**Inferred user intent:** Avoid redundant schema choices for extensions now that `sources` can represent local files, local packages, npm packages, git packages, and URLs.
+
+**Commit (code):** TBD
+
+### What I did
+- Split `ExtensionBlock` from `ResourceBlock`.
+- Removed `paths` from the extension schema; `ExtensionBlock` now has only `discovery` and `sources`.
+- Updated resolution and launch generation so extensions use only `ExtensionSources`.
+- Kept `ResourceBlock.paths` for skills, prompt templates, and themes.
+- Added a parser test proving `extensions.paths` is rejected by strict YAML parsing.
+- Migrated all examples from `extensions.paths` to `extensions.sources`.
+- Updated README and embedded user guide documentation.
+- Validated all examples and ran `make lint test` successfully.
+
+### Why
+- Pi's `--extension/-e` accepts broad sources, so one extension field is clearer than both `paths` and `sources`.
+- Keeping `paths` for skills/templates/themes preserves the documented pi CLI semantics for those resource types.
+
+### What worked
+- Strict parsing now rejects `extensions.paths` with an unknown field error.
+- Examples continue to validate.
+- The quality gate passes.
+
+### What didn't work
+- A first automated removal pass left one local source line malformed in `local-resources.yaml`; I fixed it manually before validation.
+
+### What I learned
+- Sharing one YAML struct for resource sections made it too easy to accept fields that only make sense for extensions. Splitting `ExtensionBlock` makes the schema clearer.
+
+### What was tricky to build
+- Removing `paths` only for extensions required separating the type while preserving existing behavior for the other resource sections.
+
+### What warrants a second pair of eyes
+- Confirm that rejecting `extensions.paths` immediately is acceptable rather than supporting a deprecation period.
+
+### What should be done in the future
+- Consider a migration note in the README if existing users have profiles with `extensions.paths`.
+
+### Code review instructions
+- Review `pkg/profile/types.go`, `pkg/profile/resolve.go`, `pkg/profile/validate.go`, and `pkg/launch/generate.go`.
+- Review examples for `extensions.sources` and absence of `extensions.paths`.
+- Validate with all examples and `make lint test`.
+
+### Technical details
+- Commands run: `for f in examples/*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json >/dev/null; done && make lint test`.

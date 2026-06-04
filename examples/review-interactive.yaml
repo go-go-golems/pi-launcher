@@ -35,7 +35,6 @@ excludeTools:
 # Set discovery: false to disable default discovery for that resource type.
 extensions:
   discovery: true
-  paths: []
   # sources are passed as repeated --extension flags.
   # This loads the Umans provider package for the current run.
   sources:

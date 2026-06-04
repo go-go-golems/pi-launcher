@@ -238,3 +238,15 @@ Step 22: Update all example YAMLs to load npm:pi-provider-umans via extensions.s
 
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples — All example profiles load npm:pi-provider-umans
 
+
+## 2026-06-04
+
+Step 23: Remove extensions.paths in favor of extensions.sources
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/README.md — Document extensions.sources-only schema
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples — Examples migrated from extensions.paths to sources
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/generate.go — Extension generation uses sources only
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/types.go — Separate ExtensionBlock without paths
+

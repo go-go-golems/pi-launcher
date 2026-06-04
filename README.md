@@ -100,9 +100,8 @@ excludeTools:
 
 extensions:
   discovery: false
-  paths:
-    - ./extensions/review-gate.ts
   sources:
+    - ./extensions/review-gate.ts
     - npm:pi-provider-umans
 
 skills:
@@ -135,4 +134,4 @@ extraArgs:
 
 Relative paths are resolved relative to the YAML file, not the current working directory.
 
-Use `extensions.sources` for pi package sources such as `npm:` or `git:` specs. Package sources are passed as repeated `--extension` flags and can provide extensions, skills, prompt templates, and themes. Use `skills.paths` for local standalone skill directories.
+Use `extensions.sources` for all extension sources, including local extension files/directories and pi package sources such as `npm:` or `git:` specs. Sources are passed as repeated `--extension` flags and packages can provide extensions, skills, prompt templates, and themes. Use `skills.paths` for local standalone skill directories.

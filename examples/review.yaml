@@ -39,13 +39,12 @@ tools:
 excludeTools:
   - ask_question
 
-# extensions controls pi extension discovery and local extension paths.
+# extensions controls pi extension discovery and explicit extension sources.
 # discovery omitted: preserve pi default discovery behavior.
 # discovery: true: preserve/allow discovery; no explicit flag is emitted.
-# discovery: false: emit --no-extensions, then add paths with --extension.
+# discovery: false: emit --no-extensions, then add sources with --extension.
 extensions:
   discovery: true
-  paths: []
   # sources are passed as repeated --extension flags.
   # This loads the Umans provider package for the current run.
   sources:

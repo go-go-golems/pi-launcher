@@ -21,7 +21,7 @@ func TestBuildValidationReportValidProfile(t *testing.T) {
 	if err := os.WriteFile(profilePath, []byte(`model: claude-sonnet-4
 extensions:
   discovery: false
-  paths:
+  sources:
     - ./extensions/review.ts
 mode: print
 `), 0o644); err != nil {
@@ -37,11 +37,11 @@ mode: print
 	}
 }
 
-func TestBuildValidationReportMissingPath(t *testing.T) {
+func TestBuildValidationReportMissingSource(t *testing.T) {
 	dir := t.TempDir()
 	profilePath := filepath.Join(dir, "profile.yaml")
 	if err := os.WriteFile(profilePath, []byte(`extensions:
-  paths:
+  sources:
     - ./missing.ts
 `), 0o644); err != nil {
 		t.Fatalf("write profile: %v", err)
@@ -54,8 +54,8 @@ func TestBuildValidationReportMissingPath(t *testing.T) {
 	if !report.HasErrors() {
 		t.Fatalf("expected errors, got %#v", report.Findings)
 	}
-	if report.Findings[0].Code != "path_not_found" {
-		t.Fatalf("expected path_not_found, got %#v", report.Findings[0])
+	if report.Findings[0].Code != "source_not_found" {
+		t.Fatalf("expected source_not_found, got %#v", report.Findings[0])
 	}
 }
 
@@ -68,7 +68,7 @@ func TestFindingRowAndCountSeverity(t *testing.T) {
 	if CountSeverity(findings, profile.SeverityError) != 2 {
 		t.Fatalf("expected two errors")
 	}
-	row := FindingRow(profile.Finding{Severity: profile.SeverityError, Code: "path_not_found", Field: "extensions.paths[0]", Path: "/tmp/ext.ts", Message: "missing"})
+	row := FindingRow(profile.Finding{Severity: profile.SeverityError, Code: "path_not_found", Field: "skills.paths[0]", Path: "/tmp/skill", Message: "missing"})
 	severity, ok := row.Get("severity")
 	if !ok || severity != "error" {
 		t.Fatalf("unexpected severity row value: %#v", row)

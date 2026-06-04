@@ -8,16 +8,14 @@ provider: umans
 model: glm-5.1
 mode: print
 
-# extensions.paths entries are local files or directories passed with repeated
-# --extension flags. Relative paths resolve relative to this YAML file.
-# discovery: false emits --no-extensions before adding explicit paths.
+# extensions.sources entries are passed with repeated --extension flags.
+# Sources can be local files/directories, npm packages, git packages, or URLs.
+# Relative local sources resolve relative to this YAML file.
+# discovery: false emits --no-extensions before adding explicit sources.
 extensions:
   discovery: false
-  paths:
-    - ./assets/extensions/review-gate.ts
-  # sources are passed as repeated --extension flags.
-  # This loads the Umans provider package for the current run.
   sources:
+    - ./assets/extensions/review-gate.ts
     - npm:pi-provider-umans
 
 # skills.paths entries are local skill files/directories passed with repeated

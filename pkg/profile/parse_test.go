@@ -55,8 +55,9 @@ noTools: false
 noBuiltinTools: false
 extensions:
   discovery: false
-  paths:
+  sources:
     - ./extensions/review-gate.ts
+    - npm:pi-provider-umans
 skills:
   discovery: false
   paths:
@@ -92,7 +93,7 @@ extraArgs:
 	if len(p.ScopedModels) != 2 {
 		t.Fatalf("expected 2 scoped models, got %d", len(p.ScopedModels))
 	}
-	if p.Extensions == nil || p.Extensions.Discovery == nil || *p.Extensions.Discovery || len(p.Extensions.Paths) != 1 {
+	if p.Extensions == nil || p.Extensions.Discovery == nil || *p.Extensions.Discovery || len(p.Extensions.Sources) != 2 {
 		t.Fatalf("unexpected extensions block: %#v", p.Extensions)
 	}
 	if p.ContextFiles == nil || *p.ContextFiles {
@@ -115,6 +116,21 @@ settings:
 	}
 	if !strings.Contains(err.Error(), "field settings not found") {
 		t.Fatalf("expected unknown settings field in error, got: %v", err)
+	}
+}
+
+func TestParseProfileRejectsExtensionPaths(t *testing.T) {
+	path := writeProfile(t, `extensions:
+  paths:
+    - ./extensions/review.ts
+`)
+
+	_, err := ParseProfile(path)
+	if err == nil {
+		t.Fatal("expected extensions.paths to be rejected")
+	}
+	if !strings.Contains(err.Error(), "field paths not found") {
+		t.Fatalf("expected unknown paths field in error, got: %v", err)
 	}
 }
 
