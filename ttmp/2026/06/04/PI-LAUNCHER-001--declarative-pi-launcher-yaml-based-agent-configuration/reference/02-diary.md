@@ -332,3 +332,53 @@ Create  a detailed analysis / design / implementation guide + report that is for
 - New doc: `ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/design-doc/02-mvp-plan-review-and-implementation-guide.md`
 - Glazed root reference: `/home/manuel/workspaces/2026-06-04/pi-launcher/glazed/cmd/glaze/main.go`
 - Current template entrypoint: `/home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/cmd/XXX/main.go`
+
+## Step 7: Write a Short Playbook for Better Analysis and Design Work
+
+Wrote a concise playbook addressed to the "little brother" planner. The playbook distills the critique into reusable habits: start from the problem sentence, find the pipeline, define invariants, separate MVP from future ideas, research with specific questions, critique prior plans before extending them, design the data model before files, define error behavior, explain framework-specific choices, and end with implementable steps.
+
+### Prompt Context
+
+**User prompt (verbatim):** "write a concise and clear document for our little brother that they can apply the next time they are asked to do an analysis and a design, so that they do a better job: how to decompose the problem, what to focus on first, how to go from there, what kind of research and resources to pull in, and how to analyze them, etc... Store in ticket and upload to remarkable. at most 2-3 pages."
+
+**Assistant interpretation:** Convert the critique into a short reusable playbook for future analysis/design tasks.
+
+**Inferred user intent:** Teach the junior planner better thinking patterns, not only fix this ticket.
+
+**Commit (code):** TBD
+
+### What I did
+- Created `playbook/01-how-to-write-better-analysis-and-design-plans.md`.
+- Kept it short and structured for a 2-3 page read.
+- Related it to the MVP critique guide and relevant skills.
+- Updated the changelog.
+
+### Why
+- The previous documents are detailed but too long for a quick behavior-correction guide.
+- A concise playbook makes the lessons reusable across future design tasks.
+
+### What worked
+- The clearest framing was: do not start with files and tasks; start with concepts and constraints.
+- The "pipeline" pattern provides a repeatable way to decompose many kinds of software problems.
+
+### What didn't work
+- N/A.
+
+### What I learned
+- A short guide should teach a sequence of thinking moves, not repeat the full implementation design.
+
+### What was tricky to build
+- Keeping the document short while still useful required cutting examples aggressively.
+
+### What warrants a second pair of eyes
+- Whether this should become a general skill/playbook outside this ticket if it proves useful.
+
+### What should be done in the future
+- Use the playbook before starting the next design/research document.
+- Consider turning it into a reusable team guideline.
+
+### Code review instructions
+- Review `playbook/01-how-to-write-better-analysis-and-design-plans.md` for clarity and concision.
+
+### Technical details
+- New doc path: `ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/playbook/01-how-to-write-better-analysis-and-design-plans.md`

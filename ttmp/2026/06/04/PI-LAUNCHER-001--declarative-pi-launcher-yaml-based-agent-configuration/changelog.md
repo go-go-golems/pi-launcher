@@ -62,3 +62,12 @@ Step 6: Add critical MVP plan review and replacement implementation guide for in
 
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/design-doc/02-mvp-plan-review-and-implementation-guide.md — New critique and implementation guide
 
+
+## 2026-06-04
+
+Step 7: Add concise playbook for writing better analysis and design plans
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/playbook/01-how-to-write-better-analysis-and-design-plans.md — New concise analysis/design playbook
+
