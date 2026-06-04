@@ -54,12 +54,12 @@ A profile is a YAML object. Unknown fields are rejected during parsing.
 
 ```yaml
 name: reviewer
-provider: anthropic
-model: claude-sonnet-4
+provider: umans
+model: glm-5.1
 thinking: medium
 
 scopedModels:
-  - anthropic/claude-sonnet-4
+  - umans/glm-5.1
   - gpt-4o
 
 tools:

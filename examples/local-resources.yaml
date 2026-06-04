@@ -1,0 +1,44 @@
+# Local resources example.
+#
+# Demonstrates extensions, skills, prompt templates, and themes with paths that
+# exist in examples/assets. This profile should validate successfully.
+
+name: local-resources
+provider: umans
+model: glm-5.1
+mode: print
+
+# extensions.paths entries are local files or directories passed with repeated
+# --extension flags. Relative paths resolve relative to this YAML file.
+# discovery: false emits --no-extensions before adding explicit paths.
+extensions:
+  discovery: false
+  paths:
+    - ./assets/extensions/review-gate.ts
+
+# skills.paths entries are local skill files/directories passed with repeated
+# --skill flags. discovery: false emits --no-skills.
+skills:
+  discovery: false
+  paths:
+    - ./assets/skills/review-checklist
+
+# promptTemplates.paths entries are passed with repeated --prompt-template flags.
+# Use this for reusable prompt template files.
+promptTemplates:
+  discovery: false
+  paths:
+    - ./assets/prompt-templates/bug-report.md
+
+# themes.paths entries are passed with repeated --theme flags.
+themes:
+  discovery: true
+  paths:
+    - ./assets/themes/calm.json
+
+# contextFiles false emits --no-context-files, which is useful when this profile
+# should depend only on explicit resource paths and prompt arguments.
+contextFiles: false
+
+session:
+  noSession: true

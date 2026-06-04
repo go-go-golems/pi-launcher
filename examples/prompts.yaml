@@ -1,0 +1,29 @@
+# Prompt composition example.
+#
+# Demonstrates systemPrompt and appendSystemPrompt. Markdown file paths are read
+# by pi-launcher and converted into --system-prompt / --append-system-prompt
+# text before launching pi.
+
+name: prompts
+provider: umans
+model: glm-5.1
+mode: print
+
+# systemPrompt maps to --system-prompt.
+# If the value points to a .md or .markdown file, pi-launcher loads the file
+# content. Otherwise, the value is treated as inline prompt text.
+systemPrompt: ./assets/prompts/system.md
+
+# appendSystemPrompt maps to repeated --append-system-prompt flags.
+# Each entry can be a Markdown file path or inline text.
+appendSystemPrompt:
+  - ./assets/prompts/review-guidelines.md
+  - "Always include the validation commands you ran."
+
+# extraArgs are appended verbatim after generated flags and before CLI prompt
+# arguments. Use extraArgs as an escape hatch for pi flags not modeled yet.
+extraArgs:
+  - --verbose
+
+session:
+  noSession: true

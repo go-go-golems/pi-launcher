@@ -1,0 +1,33 @@
+# Read-only tools example.
+#
+# Demonstrates the difference between tools, excludeTools, noBuiltinTools, and
+# noTools. This profile keeps a narrow read-only tool set.
+
+name: tools-readonly
+provider: umans
+model: glm-5.1
+mode: print
+
+# tools emits --tools with a comma-joined allow-list.
+# Use tool names exactly as pi exposes them.
+tools:
+  - read
+  - grep
+  - find
+  - ls
+
+# excludeTools emits --exclude-tools with a comma-joined deny-list.
+# It is useful for subtracting one or two tools from a broader default set.
+excludeTools:
+  - ask_question
+
+# noBuiltinTools emits --no-builtin-tools, disabling pi's builtin tools while
+# still allowing extension-provided tools. Leave false/omitted for normal use.
+noBuiltinTools: false
+
+# noTools emits --no-tools and dominates all tool selection. Do not set tools
+# when noTools is true; validation reports conflicting_tools.
+noTools: false
+
+session:
+  noSession: true

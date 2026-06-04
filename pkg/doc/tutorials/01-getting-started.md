@@ -74,7 +74,7 @@ Create a file named `quickstart.yaml`:
 
 ```yaml
 name: quickstart
-model: claude-sonnet-4
+model: glm-5.1
 mode: print
 session:
   noSession: true

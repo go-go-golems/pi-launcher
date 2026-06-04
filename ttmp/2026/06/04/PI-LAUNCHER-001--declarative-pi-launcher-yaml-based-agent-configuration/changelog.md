@@ -192,3 +192,14 @@ Step 18: Fix GOWORK=off lint/test by tidying module sums for Glazed dependencies
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/go.mod — Direct and transitive dependencies after GOWORK=off tidy
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/go.sum — Checksums required for GOWORK=off lint/test
 
+
+## 2026-06-04
+
+Step 19: Switch example YAMLs to umans/glm-5.1 and add commented reference examples
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/README.md — Updated documented default provider/model
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples — Commented example YAMLs and local validation assets
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/doc — Updated embedded help examples
+

@@ -1,5 +1,31 @@
+# Minimal print-mode profile.
+#
+# Use this when you want the smallest useful profile that still pins the model
+# and disables session persistence. Run it with:
+#
+#   pi-launcher run ./examples/minimal-print.yaml --dry-run "summarize this repo"
+
+# name is metadata for humans. pi-launcher does not resolve profiles by name in
+# the MVP; the YAML file path is always explicit.
 name: minimal-print
-model: claude-sonnet-4
+
+# provider maps to pi's --provider flag.
+# The examples default to Umans because that is the preferred provider for this
+# repository's workflows.
+provider: umans
+
+# model maps to pi's --model flag.
+# glm-5.1 is the default model used by these examples.
+model: glm-5.1
+
+# mode controls how pi is launched.
+# - interactive or omitted: no mode flag, pi owns the terminal UI
+# - print: --print, useful for one-shot prompt output
+# - json: --mode json, useful for structured single-response integrations
+# - rpc: --mode rpc, useful for RPC server integrations
 mode: print
+
+# session maps to pi's session flags.
+# noSession: true emits --no-session, making one-shot examples reproducible.
 session:
   noSession: true

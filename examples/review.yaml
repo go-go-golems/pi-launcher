@@ -1,41 +1,80 @@
+# Code review profile for one-shot print mode.
+#
+# This file is intentionally verbose: each section documents the pi-launcher
+# YAML field it demonstrates so future users can tweak it safely.
+
+# name is descriptive metadata only. The MVP does not support named profile
+# lookup; pass this file path explicitly to validate/run.
 name: review
 
-provider: anthropic
-model: claude-sonnet-4
+# provider -> --provider.
+# Use the provider name accepted by pi. These examples default to Umans.
+provider: umans
+
+# model -> --model.
+# This repository's examples default to glm-5.1.
+model: glm-5.1
+
+# thinking -> --thinking.
+# Allowed values are: off, minimal, low, medium, high, xhigh.
+# Omit it to preserve pi's default thinking behavior.
 thinking: medium
 
+# scopedModels -> --models as a comma-joined list.
+# These are the models visible for in-session model switching in pi.
 scopedModels:
-  - anthropic/claude-sonnet-4
-  - gpt-4o
+  - umans/glm-5.1
+  - openai/gpt-4o
 
+# tools -> --tools as a comma-joined allow-list.
+# Use this when a profile should expose only a specific subset of tools.
 tools:
   - read
   - grep
   - find
   - ls
 
+# excludeTools -> --exclude-tools as a comma-joined deny-list.
+# This is useful for disabling tools that should not be available in this flow.
 excludeTools:
   - ask_question
 
+# extensions controls pi extension discovery and local extension paths.
+# discovery omitted: preserve pi default discovery behavior.
+# discovery: true: preserve/allow discovery; no explicit flag is emitted.
+# discovery: false: emit --no-extensions, then add paths with --extension.
 extensions:
   discovery: true
   paths: []
 
+# skills controls pi skill discovery and local skill paths.
+# discovery: false would emit --no-skills.
 skills:
   discovery: true
   paths: []
 
+# promptTemplates controls pi prompt-template discovery and local paths.
+# discovery: false would emit --no-prompt-templates.
 promptTemplates:
   discovery: true
   paths: []
 
+# themes controls local theme paths.
+# Paths are passed with --theme. Discovery false is accepted by the profile
+# schema but currently only path flags are emitted for themes.
 themes:
   discovery: true
   paths: []
 
+# contextFiles maps false to --no-context-files.
+# true or omitted preserves pi's default context-file loading behavior.
 contextFiles: true
+
+# mode: print emits --print for one-shot output.
 mode: print
 
+# session maps to --no-session, --name, and --session-dir.
+# noSession keeps this review profile stateless.
 session:
   noSession: true
   name: review

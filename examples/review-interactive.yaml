@@ -1,0 +1,55 @@
+# Interactive code review profile.
+#
+# This is like review.yaml, but it omits mode so pi starts in its default
+# interactive terminal UI instead of one-shot print mode.
+
+# name is metadata only; the MVP always uses an explicit profile file path.
+name: review-interactive
+
+# provider -> --provider.
+provider: umans
+
+# model -> --model.
+model: glm-5.1
+
+# thinking -> --thinking. Allowed: off, minimal, low, medium, high, xhigh.
+thinking: medium
+
+# scopedModels -> --models. Use provider/model strings accepted by pi.
+scopedModels:
+  - umans/glm-5.1
+  - openai/gpt-4o
+
+# tools -> --tools. Keep the interactive review focused on read-only repo tools.
+tools:
+  - read
+  - grep
+  - find
+  - ls
+
+# excludeTools -> --exclude-tools. Remove any tool that does not fit this flow.
+excludeTools:
+  - ask_question
+
+# Resource blocks preserve discovery when discovery is true or omitted.
+# Set discovery: false to disable default discovery for that resource type.
+extensions:
+  discovery: true
+  paths: []
+skills:
+  discovery: true
+  paths: []
+promptTemplates:
+  discovery: true
+  paths: []
+themes:
+  discovery: true
+  paths: []
+
+# contextFiles true/omitted preserves AGENTS.md and related context loading.
+contextFiles: true
+
+# session.name maps to --name. noSession is omitted so pi may persist/resume the
+# named session according to pi's own session behavior.
+session:
+  name: review-interactive

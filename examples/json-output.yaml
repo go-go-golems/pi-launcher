@@ -1,0 +1,24 @@
+# JSON output example.
+#
+# Use this for non-interactive integrations that expect structured model output.
+
+name: json-output
+provider: umans
+model: glm-5.1
+
+# mode: json emits --mode json.
+# Use print for plain one-shot output, rpc for RPC mode, and interactive/omitted
+# for the default terminal UI.
+mode: json
+
+# systemPrompt can be a Markdown file. This example asks the model to return
+# compact JSON and no prose.
+systemPrompt: ./assets/prompts/json-output.md
+
+# noTools true emits --no-tools and disables all tools.
+# Do not combine noTools with tools; validation rejects that conflict.
+noTools: true
+
+# noSession true emits --no-session.
+session:
+  noSession: true

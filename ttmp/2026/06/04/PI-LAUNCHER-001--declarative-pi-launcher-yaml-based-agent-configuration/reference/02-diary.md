@@ -1031,3 +1031,57 @@ make: *** [Makefile:17: lint] Error 3 ?"
 - Failing command from user: `make lint test`.
 - Fix command: `GOWORK=off go mod tidy`.
 - Validation command: `make lint test`.
+
+## Step 19: Switch Examples to Umans GLM-5.1 and Add Commented Reference Profiles
+
+Updated the example corpus so YAML examples default to `provider: umans` and `model: glm-5.1`. Expanded the examples into a small reference library where each demonstrated section includes comments explaining the corresponding pi-launcher field or pi flag mapping.
+
+### Prompt Context
+
+**User prompt (verbatim):** "I actually want to use umans glm-5.1 as the default model in the yamls. Make a bunch more examples, and in each example put in comments the documentation for the flag/section in question, as a refrence for people to tweak the examples later on"
+
+**Assistant interpretation:** Change example YAML defaults from Anthropic/Claude to Umans/GLM-5.1, add more practical examples, and make each example self-documenting through YAML comments.
+
+**Inferred user intent:** Turn the examples directory into a tweakable reference catalog for users who will copy and modify profiles.
+
+**Commit (code):** TBD
+
+### What I did
+- Updated existing YAML examples to use `provider: umans` and `model: glm-5.1`.
+- Added commented examples for minimal print mode, interactive review, local resources, prompt composition, JSON output, persistent sessions, and read-only tools.
+- Added local validation assets under `examples/assets/` for resource examples: extension placeholder, skill placeholder, prompt template, theme JSON, and prompt Markdown files.
+- Updated README and embedded help docs so schema snippets also use `umans` / `glm-5.1`.
+- Validated every `examples/*.yaml` profile with `GOWORK=off go run ./cmd/pi-launcher validate ... --output json`.
+- Ran `make lint test` successfully.
+- Updated changelog.
+
+### Why
+- Examples are often copied directly. Using the preferred provider/model in all YAML examples reduces follow-up edits and avoids teaching the wrong default.
+- Inline YAML comments make examples useful as living reference material, not just fixtures.
+
+### What worked
+- All examples validated successfully after adding real local asset paths for resource examples.
+- The Makefile quality gate still passes.
+
+### What didn't work
+- N/A.
+
+### What I learned
+- Resource examples are more useful when they validate out of the box; placeholder files avoid making users fix missing paths before learning the schema.
+
+### What was tricky to build
+- The examples needed enough comments to document each section without becoming invalid YAML or relying on nonexistent resource paths.
+
+### What warrants a second pair of eyes
+- Confirm `umans/glm-5.1` is the desired scoped model spelling for in-session switching; top-level provider/model are definitely `umans` and `glm-5.1` per the request.
+
+### What should be done in the future
+- Add a command that validates all bundled examples if examples continue to grow.
+
+### Code review instructions
+- Start in `examples/` and read each YAML file as user-facing documentation.
+- Validate with `for f in examples/*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json; done`.
+- Run `make lint test`.
+
+### Technical details
+- Commands run: `for f in examples/*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json; done && make lint test`.

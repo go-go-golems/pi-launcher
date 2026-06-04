@@ -1,0 +1,22 @@
+# Persistent session example.
+#
+# Demonstrates session.name and session.dir without noSession. This lets pi use
+# its normal session persistence behavior with an explicit name/directory.
+
+name: session-persistent
+provider: umans
+model: glm-5.1
+
+# mode omitted means interactive mode. pi-launcher emits no --mode flag.
+
+# session.name maps to --name.
+# session.dir maps to --session-dir and is resolved relative to this YAML file.
+# noSession is omitted/false, so --no-session is not emitted.
+session:
+  name: long-running-review
+  dir: ./.pi/sessions
+
+# scopedModels maps to --models for model switching inside pi.
+scopedModels:
+  - umans/glm-5.1
+  - openai/gpt-4o
