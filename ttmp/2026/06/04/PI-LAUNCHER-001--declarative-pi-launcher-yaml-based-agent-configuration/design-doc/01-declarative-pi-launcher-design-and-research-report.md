@@ -66,16 +66,44 @@ These approaches are error-prone, not portable, and conflate the agent runtime w
 **In scope:**
 - A YAML profile format covering all CLI-configurable pi options
 - A Go CLI with glazed commands: `run`, `validate`, `list`, `init`
-- Profile resolution: local paths, named profiles in `~/.pi/launcher/profiles/`, remote URLs
-- Resource resolution: extensions, skills, prompts, themes from local paths, npm/git packages, or URLs
-- Dry-run mode showing the generated pi command or SDK configuration
+- Profile resolution: explicit local file paths only (no named profiles, no URLs, no inheritance)
+- Resource resolution: local file paths only — extensions, skills, prompts, themes must be paths on disk
+- Dry-run mode showing the generated pi command
 - Validation of profiles against the schema
+
+**MVP constraints (v1):**
+- Single explicit YAML file per invocation — no `extends`, no composition, no named profiles
+- Resources must be local file paths — no npm/git/URL resolution, no downloading
+- No `settings.json` override — profiles only control CLI flags, not persistent settings
+- No `!cmd` / `!file` dynamic values — values are static strings
+- Only the `run` and `validate` verbs for v1; `list` and `init` can come later
 
 **Out of scope (for v1):**
 - Embedding pi via SDK (we spawn the `pi` CLI)
 - Custom tool definitions in YAML (tools must be provided by extensions)
+- Profile inheritance (`extends`)
+- Named profiles (`--name` lookup in a profiles directory)
+- Remote profile loading (HTTP/HTTPS URLs)
+- npm/git/URL resource resolution
+- Dynamic YAML tags (`!cmd`, `!file`)
+- Settings.json override or merge
 - GUI or web interface
 - Profile marketplace or registry
+
+### Why settings.json is NOT needed in the launcher
+
+Pi already has a perfectly good persistent configuration system: `~/.pi/agent/settings.json` (global) and `.pi/settings.json` (project-local). These are merged automatically. The launcher's job is **not** to replace or shadow this system — it is to solve a different problem: **how do I launch pi with different configurations for different tasks?**
+
+All the settings.json values have three sources of truth:
+1. The built-in default inside pi
+2. The user's global settings (what they always want)
+3. The project's settings (what that repo always wants)
+
+There is **no gap** here that a YAML profile should fill. A profile that overrides `compaction.reserveTokens` for one launch but not another does not need to mutate files on disk — it just needs to not exist. What the user actually wants is a configuration that controls the **invocation**: which model, which tools, which extensions, what system prompt. Every one of these is a CLI flag.
+
+The design doc previously proposed writing a temporary `.pi/settings.json` and changing the working directory. This is complex, fragile, and fights against pi's own configuration hierarchy. If a user wants a project to always use `compaction.reserveTokens: 8192`, they should put that in `.pi/settings.json`. If they want it only for one launch, CLI flags don't exist for every setting, but that is a limitation of pi's CLI surface, not something the launcher should fix by file manipulation.
+
+**Decision for MVP: the YAML schema has NO `settings` section. Period.**
 
 ## Current-State Architecture: Pi Configuration Surface
 
@@ -405,112 +433,113 @@ User -> pi-launcher CLI -> YAML Profile -> pi CLI (or SDK)
         Validation -> Command Generation -> Execution
 ```
 
-### YAML Profile Schema
+### MVP YAML Schema (v1)
 
-Profiles are YAML files with the following structure. All keys are optional; omitted keys fall back to pi defaults.
+For the MVP, the profile is a single YAML file with **no inheritance, no remote resources, no dynamic values**. All keys are optional; omitted keys fall back to pi defaults.
+
+#### Rationale for constraining the schema
+
+1. **No `extends`/`includes`:** Profile composition adds merge semantics, conflict resolution, and circular-dependency checking. MVP should not spend complexity budget on inheritance.
+2. **No npm/git/URL resolution:** Resource downloading requires retry logic, temp cleanup, npm/node availability, and cache invalidation. MVP should only support files that already exist.
+3. **No dynamic `!cmd`/`!file` tags:** These are security risks (arbitrary command execution) and complicate validation.
+4. **No `settings` section:** As established above, settings.json is pi's concern. The launcher only generates CLI flags.
+
+#### Example profile
 
 ```yaml
-# Profile metadata
+# Profile metadata (human-readable only, not used by pi)
 name: code-reviewer
-description: Read-only code review profile with focused tools
 
-# Model configuration
+# Model (maps to --model or --provider + --model)
+# Three supported forms:
+#   1. provider + id: generates --provider <x> and --model <y>
+#   2. id only: generates --model <y> (pi resolves provider from pattern)
+#   3. pattern: generates --model <pattern>
 model:
   provider: anthropic
   id: claude-sonnet-4-20250514
-  # OR pattern: claude-sonnet-4
   thinking: medium
-  
-# Scoped models for cycling (Ctrl+P)
+
+# Scoped models for Ctrl+P cycling (maps to --models)
+# Each entry is an arbitrary string that pi interprets as a model pattern.
 scopedModels:
-  - provider: anthropic
-    id: claude-sonnet-4
-    thinking: medium
-  - provider: openai
-    id: gpt-4o
-    thinking: off
+  - "anthropic/claude-sonnet-4"
+  - "gpt-4o"
 
-# Tool configuration
+# Tool allowlist (maps to --tools)
+# If present, only these tools are available.
 tools:
-  enabled: [read, grep, find, ls]
-  disabled: [bash, edit, write]
-  # OR use boolean flags:
-  # noBuiltin: false
-  # noTools: false
+  - read
+  - grep
+  - find
+  - ls
 
-# System prompt
-systemPrompt:
-  file: ./reviewer.system.md
-  # OR inline:
-  # text: "You are a code reviewer..."
-  append:
-    - file: ./team-guidelines.md
-    - text: "Current date: 2026-06-04"
-    - cmd: "date +%F"
+# Tool blocklist (maps to --exclude-tools)
+# If present, these specific tools are disabled.
+excludeTools:
+  - ask_question
 
-# Extensions
+# Full boolean overrides for tool discovery
+noTools: false
+noBuiltinTools: false
+
+# Extensions (maps to --extension, --no-extensions)
+# LOCAL PATHS ONLY. No npm/git/URL.
 extensions:
-  discovery: false  # --no-extensions
+  discovery: true      # if false, adds --no-extensions
   paths:
     - ./extensions/review-gate.ts
-    - npm:pi-web-providers
-    - git:github.com/nicobailon/visual-explainer
 
-# Skills
+# Skills (maps to --skill, --no-skills)
+# LOCAL PATHS ONLY.
 skills:
-  discovery: false
+  discovery: true
   paths:
     - ./skills/code-review
-    - brave-search
 
-# Prompt templates
+# Prompt templates (maps to --prompt-template, --no-prompt-templates)
+# LOCAL PATHS ONLY.
 prompts:
-  discovery: false
+  discovery: true
   paths:
     - ./prompts/review.md
 
-# Themes
+# Themes (maps to --theme, --no-themes)
+# LOCAL PATHS ONLY.
 themes:
-  discovery: false
+  discovery: true
   paths:
-    - ./themes/review-theme.json
+    - ./themes/dark.json
 
-# Packages (npm/git)
-packages:
-  - npm:pi-web-providers
-  - git:github.com/nicobailon/visual-explainer@v1
+# Context files (maps to --no-context-files / -nc)
+# If false, adds --no-context-files.
+contextFiles: true
 
-# Session configuration
+# System prompt (maps to --system-prompt)
+# If the value is a path ending in .md, the file is read and contents passed.
+# Otherwise the literal string is passed.
+systemPrompt: "./reviewer.system.md"
+
+# Appended system prompt (maps to --append-system-prompt)
+# Each entry is either a .md path (read and pass contents) or a literal string.
+appendSystemPrompt:
+  - "./team-guidelines.md"
+  - "Use type-safe patterns throughout."
+
+# Run mode (maps to --print, --mode json, --mode rpc)
+# Supported: interactive, print, json, rpc.
+mode: print
+
+# Session options
 session:
-  name: "code-review"
-  dir: ./.pi/sessions
-  ephemeral: false
-  continue: false
-  resume: false
+  ephemeral: false     # if true, adds --no-session
+  name: "code-review"  # maps to --name
+  dir: "./.pi/sessions" # maps to --session-dir
 
-# Settings overrides (maps to settings.json keys)
-settings:
-  compaction:
-    enabled: true
-    reserveTokens: 8192
-  retry:
-    enabled: true
-    maxRetries: 3
-  theme: dark
-  quietStartup: true
+# Thinking level (maps to --thinking)
+thinking: medium
 
-# Run mode
-mode: print  # interactive, print, json, rpc
-
-# Environment variables
-env:
-  PI_OFFLINE: "1"
-  PI_SKIP_VERSION_CHECK: "1"
-
-# Inheritance
-extends: ./base-profile.yaml
-
-# Additional CLI args (passed through)
+# Additional CLI args (passed through after all generated flags)
 args:
   - --verbose
 ```
@@ -537,137 +566,182 @@ args:
 - **Consequences:** Need a YAML parser (go-yaml). Must validate strictly to avoid type confusion.
 - **Status:** accepted
 
-#### Decision: Profile inheritance via `extends`
+#### Decision: NO profile inheritance in MVP
 
-- **Context:** Users will want base profiles (e.g., "always use anthropic, dark theme") and specialized profiles ("code review", "backend agent").
+- **Context:** Users will eventually want base profiles and specialized profiles.
 - **Options considered:**
-  1. **Single file per profile:** Simple but leads to duplication.
-  2. **Inheritance via `extends`:** Child profiles override parent keys.
-  3. **Composition via includes:** Explicit inclusion of profile fragments.
-- **Decision:** `extends` with shallow merge for v1.
-- **Rationale:** Inheritance is the most common pattern in config systems (TypeScript, ESLint, etc.). Shallow merge is predictable.
-- **Consequences:** Deep merge for nested objects (like `settings`) requires careful implementation.
-- **Status:** proposed
+  1. **Single file per profile:** Simple, no merge logic.
+  2. **Inheritance via `extends`:** Child profiles override parent keys. Needs merge semantics, cycle detection, error messages for conflicting keys.
+  3. **Composition via includes:** Explicit inclusion of fragments. Needs include resolution and ordering.
+- **Decision:** Single file only for MVP. Inheritance is a future enhancement.
+- **Rationale:** Every line of code spent on merge logic is a line not spent on argument generation, validation, or error messages. Composition is the #1 source of "why didn't my profile work" bugs. Users can use copy-paste and YAML anchors (`&` / `*`) if they need reuse within a single file.
+- **Consequences:** Some duplication across profiles. Acceptable for MVP.
+- **Status:** accepted
 
-#### Decision: Resource resolution strategy
+#### Decision: NO remote resource resolution in MVP
 
-- **Context:** Extensions, skills, prompts, and themes can come from local paths, npm packages, git repos, or URLs.
+- **Context:** Extensions, skills, prompts, and themes can theoretically come from npm packages, git repos, or URLs.
 - **Options considered:**
-  1. **Pass through to pi:** Let pi handle all resource loading. Simplest but pi doesn't support all forms (e.g., raw URLs for extensions).
-  2. **Pre-resolve in launcher:** Download/copy resources to temp locations, then pass absolute paths to pi. More work but supports all source types.
-- **Decision:** Pre-resolve in launcher.
-- **Rationale:** Pi's CLI `-e` and `--skill` flags accept file paths, not URLs or package refs. The launcher must resolve npm/git/URL references to local paths before invoking pi.
-- **Consequences:** Launcher must implement npm package resolution, git cloning, and HTTP downloading.
-- **Status:** proposed
+  1. **Local paths only:** Pass through to pi. Pi handles discovery from `~/.pi/agent/` directories.
+  2. **Pre-resolve in launcher:** Download/copy to temp locations.
+- **Decision:** Local paths only for MVP.
+- **Rationale:** Remote resolution requires networking, retries, caching, temp cleanup, and npm/node availability. The MVP command should fail fast if a file doesn't exist, not hang downloading.
+- **Consequences:** Users must install packages (`pi install npm:foo`) before referencing them in a profile. This is consistent with pi's existing workflow.
+- **Status:** accepted
 
-### Command Design (Glazed)
+### Command Design (Glazed) — MVP
 
 ```
-pi-launcher
-├── run <profile> [message...]    # Launch pi with profile
-│   ├── --dry-run                 # Print command, don't execute
-│   ├── --name <name>             # Use named profile
-│   ├── --cwd <dir>               # Working directory
-│   └── --verbose                 # Show resolved resources
-├── validate <profile>            # Validate profile syntax and resources
-│   ├── --strict                  # Fail on warnings
-│   └── --schema                  # Output JSON schema
-├── list                          # List available profiles
-│   ├── --all                     # Include built-in profiles
-│   └── --format table|json|yaml  # Output format
-├── init [name]                   # Create a new profile from template
-│   ├── --template <name>         # Template to use
-│   └── --output <path>           # Output file path
-└── config                        # Configuration management
-    ├── get <key>                 # Get config value
-    ├── set <key> <value>         # Set config value
-    └── profiles-dir              # Show profiles directory
+pi-launcher run <profile.yaml> [message...]
+    Launch pi with the given profile.
+    <profile.yaml> is a local file path.
+
+    Flags:
+    -d, --dry-run   Print the generated pi command, do not execute
+    -v, --verbose   Show resolved paths and generated arguments
+
+pi-launcher validate <profile.yaml>
+    Validate profile syntax and that all referenced local paths exist.
+
+    Flags:
+    --strict        Treat warnings as errors
 ```
 
-### Profile Resolution Order
+That's it. Two verbs for MVP. `list`, `init`, and `config` are future enhancements.
 
-1. If argument is a path (contains `/` or `\` or ends in `.yaml/.yml`), resolve relative to cwd
-2. If argument is a name, look in `~/.pi/launcher/profiles/<name>.yaml`
-3. If argument is a URL (`http://` or `https://`), download to temp file
-4. If `--name` flag is provided, look in profiles directory
+### Profile Resolution — MVP
 
-### Resource Resolution
+No resolution. The argument to `run` or `validate` must be a **file path** (relative or absolute). No named profiles, no URLs, no `~/.pi/launcher/profiles/` directory.
 
-For each resource type (extension, skill, prompt, theme, package):
+### Resource Resolution — MVP
 
-1. **Bare name** (no slashes): Resolve in `~/.pi/agent/<type>s/<name>`
-2. **Relative path**: Resolve relative to profile directory
-3. **Absolute path**: Use as-is
-4. **`npm:` prefix**: Pass through to pi's package system (or install via npm)
-5. **`git:` prefix**: Clone to `~/.pi/launcher/git/`, pass absolute path
-6. **URL**: Download to temp file, pass absolute path
+For each resource type (extension, skill, prompt, theme):
 
-### Pseudocode: Profile to CLI Arguments
+1. **Relative path**: Resolve relative to the profile's directory (the directory containing the YAML file).
+2. **Absolute path**: Use as-is.
+3. **Bare name**: NOT supported in MVP. Users must provide a path.
+
+All paths are validated with `os.Stat` before generating arguments. If a path does not exist, `pi-launcher` fails with a clear error including the absolute path it tried to resolve.
+
+### Pseudocode: Profile to CLI Arguments (MVP)
 
 ```go
 func profileToArgs(profile Profile, baseDir string) ([]string, error) {
     var args []string
-    
-    // Model
-    if profile.Model.Provider != "" && profile.Model.ID != "" {
-        args = append(args, "--model", profile.Model.Provider+"/"+profile.Model.ID)
-    } else if profile.Model.ID != "" {
+
+    // Helper: resolve a profile-relative path to absolute
+    resolve := func(p string) (string, error) {
+        if filepath.IsAbs(p) { return p, nil }
+        return filepath.Abs(filepath.Join(baseDir, p))
+    }
+
+    // Helper: read a .md file to string
+    readFile := func(p string) (string, error) {
+        abs, err := resolve(p)
+        if err != nil { return "", err }
+        b, err := os.ReadFile(abs)
+        if err != nil { return "", fmt.Errorf("profile references non-existent file %s: %w", abs, err) }
+        return string(b), nil
+    }
+
+    // --provider and --model
+    if profile.Model.Provider != "" {
+        args = append(args, "--provider", profile.Model.Provider)
+    }
+    if profile.Model.ID != "" {
         args = append(args, "--model", profile.Model.ID)
     }
     if profile.Model.Thinking != "" {
         args = append(args, "--thinking", profile.Model.Thinking)
     }
-    
-    // Scoped models
+
+    // --models (scoped models, comma-separated patterns)
     if len(profile.ScopedModels) > 0 {
-        patterns := make([]string, len(profile.ScopedModels))
-        for i, m := range profile.ScopedModels {
-            patterns[i] = m.Provider + "/" + m.ID
-        }
-        args = append(args, "--models", strings.Join(patterns, ","))
+        args = append(args, "--models", strings.Join(profile.ScopedModels, ","))
     }
-    
-    // Tools
-    if profile.Tools.NoTools {
+
+    // --tools / --exclude-tools / --no-tools / --no-builtin-tools
+    if profile.NoTools {
         args = append(args, "--no-tools")
-    } else if profile.Tools.NoBuiltin {
+    } else if profile.NoBuiltinTools {
         args = append(args, "--no-builtin-tools")
     } else {
-        if len(profile.Tools.Enabled) > 0 {
-            args = append(args, "--tools", strings.Join(profile.Tools.Enabled, ","))
+        if len(profile.Tools) > 0 {
+            args = append(args, "--tools", strings.Join(profile.Tools, ","))
         }
-        if len(profile.Tools.Disabled) > 0 {
-            args = append(args, "--exclude-tools", strings.Join(profile.Tools.Disabled, ","))
+        if len(profile.ExcludeTools) > 0 {
+            args = append(args, "--exclude-tools", strings.Join(profile.ExcludeTools, ","))
         }
     }
-    
-    // Resources
-    if profile.Extensions.Discovery == false {
+
+    // --no-extensions + --extension (local paths only)
+    if profile.Extensions != nil && !profile.Extensions.Discovery {
         args = append(args, "--no-extensions")
     }
-    for _, ext := range profile.Extensions.Paths {
-        resolved, err := resolveResource("extension", ext, baseDir)
+    for _, p := range profile.Extensions.Paths {
+        abs, err := resolve(p)
         if err != nil { return nil, err }
-        args = append(args, "--extension", resolved)
+        args = append(args, "--extension", abs)
     }
-    
-    // Similar for skills, prompts, themes...
-    
-    // System prompt
-    if profile.SystemPrompt.File != "" {
-        content, err := readFile(profile.SystemPrompt.File, baseDir)
+
+    // --no-skills + --skill (local paths only)
+    if profile.Skills != nil && !profile.Skills.Discovery {
+        args = append(args, "--no-skills")
+    }
+    for _, p := range profile.Skills.Paths {
+        abs, err := resolve(p)
         if err != nil { return nil, err }
-        args = append(args, "--system-prompt", content)
-    } else if profile.SystemPrompt.Text != "" {
-        args = append(args, "--system-prompt", profile.SystemPrompt.Text)
+        args = append(args, "--skill", abs)
     }
-    for _, append := range profile.SystemPrompt.Append {
-        resolved, err := resolveAppend(append, baseDir)
+
+    // --no-prompt-templates + --prompt-template
+    if profile.Prompts != nil && !profile.Prompts.Discovery {
+        args = append(args, "--no-prompt-templates")
+    }
+    for _, p := range profile.Prompts.Paths {
+        abs, err := resolve(p)
         if err != nil { return nil, err }
-        args = append(args, "--append-system-prompt", resolved)
+        args = append(args, "--prompt-template", abs)
     }
-    
-    // Mode
+
+    // --no-themes + --theme
+    if profile.Themes != nil && !profile.Themes.Discovery {
+        args = append(args, "--no-themes")
+    }
+    for _, p := range profile.Themes.Paths {
+        abs, err := resolve(p)
+        if err != nil { return nil, err }
+        args = append(args, "--theme", abs)
+    }
+
+    // --no-context-files
+    if profile.ContextFiles != nil && !*profile.ContextFiles {
+        args = append(args, "--no-context-files")
+    }
+
+    // --system-prompt (read .md files, pass literal strings)
+    if profile.SystemPrompt != "" {
+        if strings.HasSuffix(profile.SystemPrompt, ".md") {
+            content, err := readFile(profile.SystemPrompt)
+            if err != nil { return nil, err }
+            args = append(args, "--system-prompt", content)
+        } else {
+            args = append(args, "--system-prompt", profile.SystemPrompt)
+        }
+    }
+
+    // --append-system-prompt (same .md-or-literal rule)
+    for _, p := range profile.AppendSystemPrompt {
+        if strings.HasSuffix(p, ".md") {
+            content, err := readFile(p)
+            if err != nil { return nil, err }
+            args = append(args, "--append-system-prompt", content)
+        } else {
+            args = append(args, "--append-system-prompt", p)
+        }
+    }
+
+    // --print, --mode json, --mode rpc
     switch profile.Mode {
     case "print":
         args = append(args, "--print")
@@ -676,128 +750,123 @@ func profileToArgs(profile Profile, baseDir string) ([]string, error) {
     case "rpc":
         args = append(args, "--mode", "rpc")
     }
-    
-    // Session
-    if profile.Session.Ephemeral {
-        args = append(args, "--no-session")
+
+    // --name, --session-dir, --no-session
+    if profile.Session != nil {
+        if profile.Session.Ephemeral {
+            args = append(args, "--no-session")
+        }
+        if profile.Session.Name != "" {
+            args = append(args, "--name", profile.Session.Name)
+        }
+        if profile.Session.Dir != "" {
+            args = append(args, "--session-dir", profile.Session.Dir)
+        }
     }
-    if profile.Session.Name != "" {
-        args = append(args, "--name", profile.Session.Name)
-    }
-    if profile.Session.Dir != "" {
-        args = append(args, "--session-dir", profile.Session.Dir)
-    }
-    if profile.Session.Continue {
-        args = append(args, "--continue")
-    }
-    if profile.Session.Resume {
-        args = append(args, "--resume")
-    }
-    
-    // Settings: write merged settings to temp .pi/settings.json
-    if len(profile.Settings) > 0 {
-        settingsPath, err := writeTempSettings(profile.Settings)
-        if err != nil { return nil, err }
-        // Set cwd to the directory containing temp settings
-        // OR use env var / wrapper approach
-    }
-    
-    // Environment
-    // Set env vars before spawning process
-    
-    // Extra args
+
+    // Pass any additional literal args through after generated ones
     args = append(args, profile.Args...)
-    
+
     return args, nil
 }
 ```
 
-### Settings Handling
+## Implementation — MVP (Single Phase)
 
-Pi reads `.pi/settings.json` from the current working directory. To apply profile-specific settings without modifying the project directory, the launcher can:
+The MVP is deliberately one phase. No named profiles, no remote resources, no settings overrides.
 
-1. **Temp directory approach:** Create a temp directory with `.pi/settings.json`, change cwd to it, but set pi's workspace to the real cwd via `--session-dir` and pass absolute paths for file arguments.
-2. **Env override approach:** Pi doesn't support overriding settings.json via env vars. This is a limitation.
-3. **Future:** Propose upstream support for `--settings` flag or `PI_SETTINGS` env var.
+### Step 1: Go scaffold (Day 1)
 
-**Decision for v1:** Use the temp directory approach or document that settings in profiles require the `.pi/settings.json` file to exist in the target workspace.
+1. `go mod init github.com/go-go-golems/pi-launcher`
+2. Add `github.com/go-go-golems/glazed` dependency
+3. Add `gopkg.in/yaml.v3` dependency
+4. Create `cmd/pi-launcher/main.go` with glazed cobra root command
+5. Add `pkg/` package structure:
+   - `pkg/profile/profile.go` — struct definitions
+   - `pkg/profile/parse.go` — YAML unmarshalling
+   - `pkg/profile/validate.go` — path existence checks
+   - `pkg/args/generate.go` — `profileToArgs` function
+   - `pkg/cmd/run.go` — `run` verb
+   - `pkg/cmd/validate.go` — `validate` verb
 
-## Implementation Phases
+### Step 2: Profile structs (Day 1–2)
 
-### Phase 1: Foundation (Week 1)
+Match the MVP schema exactly. Example:
 
-1. **Project scaffolding**
-   - Set up Go module in `pi-launcher/`
-   - Add glazed dependency
-   - Add YAML parsing (gopkg.in/yaml.v3)
-   - Add CLI structure with Cobra/Glazed
+```go
+type Profile struct {
+    Name              string           `yaml:"name"`
+    Model             ModelConfig      `yaml:"model"`
+    ScopedModels      []string         `yaml:"scopedModels"`
+    Tools             []string         `yaml:"tools"`
+    ExcludeTools      []string         `yaml:"excludeTools"`
+    NoTools           bool             `yaml:"noTools"`
+    NoBuiltinTools    bool             `yaml:"noBuiltinTools"`
+    Extensions        *ResourceConfig  `yaml:"extensions"`
+    Skills            *ResourceConfig  `yaml:"skills"`
+    Prompts           *ResourceConfig  `yaml:"prompts"`
+    Themes            *ResourceConfig  `yaml:"themes"`
+    ContextFiles      *bool            `yaml:"contextFiles"`
+    SystemPrompt      string           `yaml:"systemPrompt"`
+    AppendSystemPrompt []string        `yaml:"appendSystemPrompt"`
+    Mode              string           `yaml:"mode"`
+    Session           *SessionConfig   `yaml:"session"`
+    Thinking          string           `yaml:"thinking"`
+    Args              []string         `yaml:"args"`
+}
 
-2. **Profile struct and parsing**
-   - Define Go structs matching the YAML schema
-   - Implement profile loading from file path
-   - Implement profile validation (required fields, type checking)
+type ModelConfig struct {
+    Provider string `yaml:"provider"`
+    ID       string `yaml:"id"`
+    Thinking string `yaml:"thinking"`
+}
 
-3. **Basic `run` command**
-   - Map profile to pi CLI arguments for top 10 most common flags
-   - Spawn `pi` process with `os/exec`
-   - Support `--dry-run`
+type ResourceConfig struct {
+    Discovery bool     `yaml:"discovery"`
+    Paths     []string `yaml:"paths"`
+}
 
-### Phase 2: Resource Resolution (Week 2)
+type SessionConfig struct {
+    Ephemeral bool   `yaml:"ephemeral"`
+    Name      string `yaml:"name"`
+    Dir       string `yaml:"dir"`
+}
+```
 
-1. **Named profiles**
-   - `~/.pi/launcher/profiles/` directory creation
-   - Profile resolution by name
+### Step 3: `pi-launcher run` (Day 2–3)
 
-2. **Resource resolution**
-   - Bare name resolution in `~/.pi/agent/`
-   - Relative path resolution
-   - URL downloading to temp files
-   - Git cloning to `~/.pi/launcher/git/`
+Implement `profileToArgs` matching the pseudocode above. Key rules:
+- Profile path must be a local file. No URL detection.
+- All resource paths resolved relative to profile directory.
+- `.md` system prompt files are read; other values passed literal.
+- Spawn `pi` via `os/exec.CommandContext`.
+- `--dry-run` prints the command array as a shell-safe string instead of spawning.
 
-3. **`validate` command**
-   - Syntax validation
-   - Resource existence checks
-   - Flag combination validation
+### Step 4: `pi-launcher validate` (Day 3)
 
-4. **`list` command**
-   - Discover profiles in profiles directory
-   - Glazed table output
+1. Parse YAML with strict mode (unknown fields = error)
+2. Check every `Paths` entry exists on disk with `os.Stat`
+3. Check `systemPrompt` / `appendSystemPrompt` `.md` entries exist
+4. Validate `mode` is one of `interactive`, `print`, `json`, `rpc`
+5. Validate `thinking` is one of pi's levels
 
-### Phase 3: Advanced Features (Week 3)
+### Step 5: Tests and docs (Day 4–5)
 
-1. **Profile inheritance**
-   - `extends` key support
-   - Shallow merge implementation
-   - Circular dependency detection
+1. Unit tests for `profileToArgs` with table-driven tests
+2. Integration test with a mock `pi` script that writes received args to stdout
+3. Glazed help pages for `run` and `validate`
+4. README with two example profiles (`coding.yaml`, `review.yaml`)
 
-2. **Settings overrides**
-   - Temp `.pi/settings.json` generation
-   - Merge with existing project settings
+### Future enhancements (not MVP)
 
-3. **System prompt features**
-   - File loading
-   - `!cmd` execution (like pi-agent-profile)
-   - `!file` inclusion
-
-4. **Remote profiles**
-   - HTTP/HTTPS profile loading
-   - Caching
-
-### Phase 4: Polish (Week 4)
-
-1. **`init` command**
-   - Templates: `coding`, `review`, `backend`, `minimal`
-   - Interactive wizard
-
-2. **Documentation**
-   - README with examples
-   - Glazed help pages
-   - Man page generation
-
-3. **Testing**
-   - Unit tests for profile parsing
-   - Integration tests with mock pi
-   - Validation tests
+| Feature | Why deferred |
+|---------|-----------|
+| Named profiles | Needs `~/.pi/launcher/profiles/` directory, resolution logic, discovery |
+| `extends` | Needs merge semantics, cycle detection, precedence rules |
+| npm/git/URL resources | Needs networking, caching, temp cleanup, npm dependency |
+| `list` verb | Needs named profile directory to exist first |
+| `init` verb | Needs templates and interactive prompts |
+| `settings` section | Should not exist; settings.json is pi's concern |
 
 ## Testing and Validation Strategy
 
@@ -811,30 +880,29 @@ Example test:
 func TestProfileToArgs(t *testing.T) {
     profile := Profile{
         Model: ModelConfig{Provider: "anthropic", ID: "claude-sonnet-4"},
-        Tools: ToolsConfig{Enabled: []string{"read", "grep"}},
+        Tools: []string{"read", "grep"},
     }
     args, err := profileToArgs(profile, "/tmp")
     require.NoError(t, err)
     assert.Contains(t, args, "--model")
-    assert.Contains(t, args, "anthropic/claude-sonnet-4")
+    assert.Contains(t, args, "claude-sonnet-4")
+    assert.Contains(t, args, "--tools")
+    assert.Contains(t, args, "read,grep")
 }
 ```
 
 ## Risks, Alternatives, and Open Questions
 
-### Risks
+### Risks (MVP)
 
 1. **Pi CLI flag churn:** Pi adds/removes flags frequently. The launcher must be updated to match.
    - *Mitigation:* Design the YAML schema to be forgiving. Unknown keys should warn, not error. Track pi releases.
 
-2. **Settings.json merge complexity:** Pi merges global and project settings. Our temp-directory approach may have edge cases.
-   - *Mitigation:* Document limitations. Consider upstream contribution for `--settings` flag.
+2. **Security of profile files:** A profile could reference an extension with surprising behavior.
+   - *Mitigation:* `--dry-run` always shows exactly what will be passed to pi. Users must review before running unknown profiles.
 
-3. **Node.js dependency for resource resolution:** npm packages and git packages with npm dependencies require `npm` to be installed.
-   - *Mitigation:* Document requirement. Consider pure-Go npm resolution in the future.
-
-4. **Security of `!cmd` in YAML:** Running arbitrary commands from YAML profiles is dangerous.
-   - *Mitigation:* Require explicit opt-in (`--allow-cmd`). Show commands in dry-run. Never run commands from remote profiles without confirmation.
+3. **Profile path portability:** A profile with `./extensions/foo.ts` works on one machine but not another.
+   - *Mitigation:* `validate` command checks path existence. Document that profiles are meant to be project-local (checked into the repo), not global.
 
 ### Alternatives
 

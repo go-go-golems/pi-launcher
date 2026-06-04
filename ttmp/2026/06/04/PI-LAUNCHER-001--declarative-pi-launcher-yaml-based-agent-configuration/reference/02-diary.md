@@ -204,3 +204,71 @@ Wrote a detailed postmortem document analyzing 7 specific usability gaps in docm
 - Gist (postmortem): https://gist.github.com/wesen/5683fadcb2fa760d1e2b8b1c24ab2503
 - reMarkable path: /ai/2026/06/04/PI-LAUNCHER-001
 - Ticket path: ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/
+
+## Step 4: Reduce Design Doc to MVP and Answer settings.json Question
+
+Updated the design doc to reflect strict MVP constraints: single explicit YAML file, no extends/include, no npm/git/URL resource resolution, no !cmd/!file dynamic values. The key decision: **the YAML schema has NO `settings` section**. The launcher only generates CLI flags; settings.json is pi's persistent configuration concern, not the launcher's.
+
+### Prompt Context
+
+**User prompt (verbatim):** "Ok, we want an MVP: only support a single explicit YAML, no extends / include. no npm /git /url for resources. Update the doc. Why do we require a settings.json?"
+
+**Assistant interpretation:** Strip the design to MVP scope and explicitly justify why settings.json is out of scope.
+
+**Inferred user intent:** Avoid scope creep and keep the first version focused and shippable.
+
+**Commit (code):** TBD
+
+### What I did
+- Removed `extends`, `settings`, `env`, `packages`, `!cmd`, `!file` from YAML schema
+- Removed named profiles, remote URLs, npm/git resolution from architecture
+- Simplified command design to just `run` and `validate` verbs
+- Simplified pseudocode to match MVP struct (flat tools list, no nested enabled/disabled)
+- Replaced 4-phase implementation plan with single 5-day MVP plan (scaffold, structs, run, validate, tests)
+- Added explicit "Rationale for constraining the schema" subsection explaining each MVP cut
+- Added explicit "Why settings.json is NOT needed in the launcher" section with the layered-authority argument
+- Updated risks and open questions to match MVP scope
+
+### Why
+- The original design was too ambitious for a first version. Every deferred feature (inheritance, remote resolution, settings merge) was a source of complexity and bugs.
+- Settings.json is a persistent config system. The launcher is an invocation config system. They are orthogonal.
+- CLI flags already override settings.json. If a setting is important enough to change per-launch, pi should expose a CLI flag for it.
+
+### What worked
+- The cut was clean. Removing features revealed a much simpler core: the launcher is just a YAML-to-CLI-args transformer with path resolution.
+- The Go struct design became obvious once inheritance and dynamic values were removed.
+
+### What didn't work
+- Some search/grep operations on the long markdown file took multiple attempts to find exact text matches for `edit`.
+
+### What I learned
+- MVP decisions are clearer when you state the rationale explicitly: "We are NOT doing X because Y." The original design had too many "proposed" and "accepted" features that should have been "deferred."
+- Settings.json was a false requirement. It was proposed because the original design tried to be exhaustive. The user correctly questioned it.
+
+### What was tricky to build
+- N/A (documentation edit)
+
+### What warrants a second pair of eyes
+- The `ContextFiles` field uses `*bool` because `false` is meaningful (adds `--no-context-files`) and must be distinguishable from "omitted." Is this the right Go representation?
+- The `mode` field semantics: `interactive` is the pi default and maps to no flag. `print`, `json`, `rpc` add their respective flags.
+
+### What should be done in the future
+- Begin the 5-day MVP implementation (Step 1: Go scaffold)
+- Create two example profiles (coding, review) to validate the schema feels natural
+- Consider whether `--verbose` should show the resolved absolute paths for every resource
+
+### Code review instructions
+- Review design-doc/01-declarative-pi-launcher-design-and-research-report.md, sections:
+  - "MVP constraints"
+  - "Why settings.json is NOT needed in the launcher"
+  - "MVP YAML Schema"
+  - "Pseudocode: Profile to CLI Arguments (MVP)"
+  - "Implementation — MVP"
+
+### Technical details
+- Settings.json section removed entirely
+- `model` struct now has three resolved forms (provider+id, id-only, pattern string)
+- `scopedModels` is now `[]string` instead of a typed struct array
+- `tools` is `[]string`, `excludeTools` is `[]string`, `noTools` and `noBuiltinTools` are flat booleans
+- `systemPrompt` is a single string (path or literal), `appendSystemPrompt` is `[]string`
+- All resource configs use `*ResourceConfig` with `Discovery bool` and `Paths []string`
