@@ -76,8 +76,72 @@ Created the docmgr ticket PI-LAUNCHER-001 and began systematically reading the p
 - Review ticket tasks.md for planned work items
 - No code changes yet to review
 
+## Step 2: Write Design Document, Research Logbook, and Upload to reMarkable
+
+Completed the primary deliverables for the ticket. The design document is a comprehensive 800+ line report suitable for onboarding a new intern, covering pi's full configuration surface, gap analysis, prior art comparison, proposed YAML schema, glazed command design, decision records, implementation phases, and risks. The research logbook evaluates 16 resources with quality/relevance ratings. Both documents were validated with docmgr doctor, committed, and uploaded to reMarkable as a bundled PDF.
+
+### Prompt Context
+
+**User prompt (verbatim):** (same as Step 1)
+
+**Assistant interpretation:** Finalize the research by writing the design doc and logbook, then deliver to reMarkable.
+
+**Inferred user intent:** Produce tangible, high-quality documentation that can be handed to an intern or team member to implement the launcher.
+
+**Commit (code):** 6138ab6 — "PI-LAUNCHER-001: Add design doc, research logbook, diary, and sources"
+
+### What I did
+- Wrote design doc: 11 sections including executive summary, problem statement, current-state architecture, gap analysis, prior art, proposed solution with YAML schema and pseudocode, decision records, command design, implementation phases, testing strategy, and risks
+- Wrote research logbook: 16 resources evaluated with what-we-were-looking-for, why-chosen, useful/not-useful, out-of-date, and needs-updating fields
+- Added frontmatter to all docs for docmgr validation
+- Added vocabulary entries for ticket topics
+- Ran docmgr doctor until all checks passed
+- Committed all changes (18 files, 2008 insertions)
+- Uploaded bundle to reMarkable: /ai/2026/06/04/PI-LAUNCHER-001
+
+### Why
+- The design doc must be exhaustive enough that an intern can read it and start implementing without re-researching pi
+- The research logbook preserves context about which sources to trust and which need updating
+- reMarkable delivery makes the docs readable on a dedicated device for review
+
+### What worked
+- Design doc structure from the ticket-research-docmgr-remarkable skill worked well
+- Glazed command design naturally followed from pi's CLI flag categories
+- YAML schema design was informed by both pi-agent-profile (what works) and pi's settings.json (what's missing)
+- docmgr doctor passed cleanly after adding frontmatter and vocabulary
+- reMarkable upload succeeded on first try
+
+### What didn't work
+- Some downloaded source files lacked frontmatter, causing docmgr doctor errors. Fixed by adding frontmatter to the two markdown source files.
+- .docmgrignore in sources/ didn't prevent doctor from checking those files. Needed frontmatter anyway.
+
+### What I learned
+- Pi-agent-profile uses Zod for validation and Commander for CLI -- our Go equivalent would use Go struct tags + yaml.v3 + Cobra/Glazed
+- The decision to spawn CLI vs embed SDK is the most consequential architectural choice and has been documented with a full decision record
+- reMarkable bundle upload with --toc-depth 2 produces a well-organized PDF with table of contents
+
+### What was tricky to build
+- N/A (documentation phase)
+
+### What warrants a second pair of eyes
+- The YAML schema's `settings` section maps to settings.json keys but pi-launcher will need a temp-directory approach to apply them without modifying the project directory. This needs validation during implementation.
+- The `extends` inheritance feature is marked "proposed" -- the merge semantics need more detailed specification.
+
+### What should be done in the future
+- Implement Phase 1: project scaffolding, profile struct, basic run command
+- Validate the temp-directory approach for settings.json application
+- Prototype profile inheritance with shallow merge
+- Survey pi Discord for community feedback on the YAML schema
+
+### Code review instructions
+- Start with design-doc/01-declarative-pi-launcher-design-and-research-report.md for the full picture
+- Review reference/01-research-logbook.md for source quality ratings
+- Review sources/ directory for downloaded prior art
+
 ### Technical details
-- Pi docs location: /home/manuel/.nvm/versions/node/v22.22.1/lib/node_modules/@earendil-works/pi-coding-agent/docs/
-- Pi-agent-profile repo: https://github.com/davidgasquez/pi-agent-profile
-- OpenClaw pi docs: https://openclaw-ai.com/en/docs/pi/
 - Ticket path: ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/
+- Design doc: design-doc/01-declarative-pi-launcher-design-and-research-report.md
+- Research logbook: reference/01-research-logbook.md
+- Diary: reference/02-diary.md
+- reMarkable path: /ai/2026/06/04/PI-LAUNCHER-001
+- Commit: 6138ab6
