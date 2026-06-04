@@ -16,3 +16,22 @@ Step 1: Initialize ticket, research pi configuration surface, existing tools, an
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/reference/01-research-logbook.md — Research logbook created
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/reference/02-diary.md — Diary created
 
+
+## 2026-06-04
+
+Step 2: Write design doc, research logbook, validate with doctor, upload to reMarkable (commit 6138ab6)
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/design-doc/01-declarative-pi-launcher-design-and-research-report.md — Primary design document
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/reference/01-research-logbook.md — Research logbook
+
+
+## 2026-06-04
+
+Step 3: Write docmgr postmortem, create gists, open GitHub issue #39, re-upload to reMarkable with postmortem
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/reference/03-postmortem-docmgr-usability-and-documentation-gaps.md — Postmortem document
+

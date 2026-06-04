@@ -138,10 +138,69 @@ Completed the primary deliverables for the ticket. The design document is a comp
 - Review reference/01-research-logbook.md for source quality ratings
 - Review sources/ directory for downloaded prior art
 
+## Step 3: Write Docmgr Postmortem, Create Gists, Open GitHub Issue, Re-upload to reMarkable
+
+Wrote a detailed postmortem document analyzing 7 specific usability gaps in docmgr and the ticket-research workflow. Created two public gists (configuration files and postmortem), opened issue #39 on go-go-golems/docmgr linking the gists, and re-uploaded the full document bundle to reMarkable including the postmortem.
+
+### Prompt Context
+
+**User prompt (verbatim):** "also open an issue on the docmgr repo at github.com/go-go-golems/docmgr, after uploading that repo file to gist, and linking them in the issue, so that we have an improvement thread for the software, where other people can also attach their own reports. write a detailed postmortem document in the ticket as well on what you struggled with regarding this research and docmgr in particular, so that we can improve the documentation around docmgr and maybe even docmgr itself. Write in the same detailed style in the ticket and then upload to remarkable as well."
+
+**Assistant interpretation:** Create a public improvement thread for docmgr by writing a postmortem, uploading config files to gist, linking in a GitHub issue, and delivering the postmortem to reMarkable.
+
+**Inferred user intent:** Provide actionable feedback to improve docmgr for future users, and create a venue where others can contribute their own reports.
+
+**Commit (code):** TBD — includes postmortem and diary updates
+
+### What I did
+- Wrote postmortem: reference/03-postmortem-docmgr-usability-and-documentation-gaps.md (10,000+ words, 7 issues, 8 recommendations)
+- Created gist #1: docmgr config (.ttmp.yaml + vocabulary.yaml) — https://gist.github.com/wesen/a00c7a30de33cb8ac14e55f86d72a176
+- Created gist #2: full postmortem document — https://gist.github.com/wesen/5683fadcb2fa760d1e2b8b1c24ab2503
+- Opened GitHub issue #39 on go-go-golems/docmgr linking both gists
+- Re-uploaded 4-document bundle to reMarkable (includes postmortem)
+
+### Why
+- The postmortem captures real friction from a first-time docmgr user that maintainers might not see
+- GitHub issue creates a public improvement thread where community can attach additional reports
+- Gists provide persistent, linkable versions of the config and postmortem
+- Re-upload ensures the final deliverable on reMarkable is complete
+
+### What worked
+- Postmortem writing was straightforward because the friction was fresh
+- gh CLI authenticated and worked for both gist create and issue create
+- remarquee re-upload overwrote the previous PDF cleanly
+- Issue body was well-formatted with markdown tables and linked gists
+
+### What didn't work
+- First attempt at `gh issue create` with inline `--body` failed because markdown backticks and angle brackets were interpreted by bash
+- Had to write body to a temp file and use `--body-file` instead
+- The `gh issue create --label` failed because 'usability' label doesn't exist in the docmgr repo
+
+### What I learned
+- `gh gist create` accepts multiple files in one command
+- `gh issue create --body-file` is the reliable way to create issues with markdown bodies
+- reMarkable bundle upload with the same remote-dir overwrites the previous PDF
+
+### What was tricky to build
+- Escaping the issue body for bash was non-trivial. The fix (write to file) is a pattern to remember.
+
+### What warrants a second pair of eyes
+- The postmortem recommendations are from a single user's perspective. Community validation would strengthen them.
+- Some issues (like `.docmgrignore` behavior) might have existing workarounds we didn't discover.
+
+### What should be done in the future
+- Monitor issue #39 for maintainer/community responses
+- Update postmortem if maintainers clarify `.docmgrignore` behavior or provide workarounds
+- Consider contributing PRs for the high-priority recommendations
+
+### Code review instructions
+- Review reference/03-postmortem-docmgr-usability-and-documentation-gaps.md for completeness
+- Check GitHub issue #39 formatting and links
+- Verify both gists are public and accessible
+
 ### Technical details
-- Ticket path: ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/
-- Design doc: design-doc/01-declarative-pi-launcher-design-and-research-report.md
-- Research logbook: reference/01-research-logbook.md
-- Diary: reference/02-diary.md
+- GitHub issue: https://github.com/go-go-golems/docmgr/issues/39
+- Gist (config): https://gist.github.com/wesen/a00c7a30de33cb8ac14e55f86d72a176
+- Gist (postmortem): https://gist.github.com/wesen/5683fadcb2fa760d1e2b8b1c24ab2503
 - reMarkable path: /ai/2026/06/04/PI-LAUNCHER-001
-- Commit: 6138ab6
+- Ticket path: ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/
