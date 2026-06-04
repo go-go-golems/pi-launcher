@@ -35,3 +35,12 @@ Step 3: Write docmgr postmortem, create gists, open GitHub issue #39, re-upload 
 
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/reference/03-postmortem-docmgr-usability-and-documentation-gaps.md — Postmortem document
 
+
+## 2026-06-04
+
+Step 4: Reduce design doc to MVP, remove settings.json, no extends/remote resources (commit 9a947b0)
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/design-doc/01-declarative-pi-launcher-design-and-research-report.md — MVP design doc
+
