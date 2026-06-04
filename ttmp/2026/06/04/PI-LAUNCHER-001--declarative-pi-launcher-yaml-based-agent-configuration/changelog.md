@@ -44,3 +44,21 @@ Step 4: Reduce design doc to MVP, remove settings.json, no extends/remote resour
 
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/design-doc/01-declarative-pi-launcher-design-and-research-report.md — MVP design doc
 
+
+## 2026-06-04
+
+Step 5: Add detailed MVP task list with 5 implementation phases and 8 post-MVP enhancements (commit 8666791)
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/tasks.md — 59 tasks total
+
+
+## 2026-06-04
+
+Step 6: Add critical MVP plan review and replacement implementation guide for intern handoff
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/design-doc/02-mvp-plan-review-and-implementation-guide.md — New critique and implementation guide
+

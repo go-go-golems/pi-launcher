@@ -272,3 +272,63 @@ Updated the design doc to reflect strict MVP constraints: single explicit YAML f
 - `tools` is `[]string`, `excludeTools` is `[]string`, `noTools` and `noBuiltinTools` are flat booleans
 - `systemPrompt` is a single string (path or literal), `appendSystemPrompt` is `[]string`
 - All resource configs use `*ResourceConfig` with `Discovery bool` and `Paths []string`
+
+## Step 6: Critique the MVP Plan and Write a Replacement Implementation Guide
+
+Created a new design document that treats the previous MVP plan as a draft from a junior engineer and reviews it critically. The new document preserves the good scope decisions, points out the weak spots, reframes the product as a compiler from local YAML to deterministic `pi` argv, and provides a cleaner intern-ready implementation guide.
+
+### Prompt Context
+
+**User prompt (verbatim):** "This plan was written by your little brother, and we are goign to go over it. Write a new document where after doing your own analysis and design and research, you point out what's good, what's bad, what they should have known better, what could be reframed, and then do your own implementation guide.
+
+Create  a detailed analysis / design / implementation guide + report that is for a new intern, explaining all the parts of the system needed to understand what it is, with prose paragraphs and bullet point sand pseudocode and diagrams and api references and file references. It should be very clear and technical. Store in the ticket and the nupload to remarkable."
+
+**Assistant interpretation:** Write a new critique-and-replacement implementation guide, not just tweak the existing plan.
+
+**Inferred user intent:** Improve the technical quality of the plan before handing it to an intern, with sharper design boundaries and implementable architecture.
+
+**Commit (code):** TBD
+
+### What I did
+- Loaded the Glazed command authoring guidance.
+- Inspected the current repo template state: empty `cmd/XXX/main.go`, template `go.mod`, and template `Makefile`.
+- Read Glazed's root command wiring pattern in `glazed/cmd/glaze/main.go`.
+- Wrote `design-doc/02-mvp-plan-review-and-implementation-guide.md`.
+- Related the new guide to the current repo files and Glazed reference files.
+- Updated the changelog for Step 6.
+
+### Why
+- The prior task list was useful but too checklist-like. It did not define core abstractions, error taxonomy, dry-run semantics, subprocess handoff, or Glazed integration boundaries clearly enough.
+- A new intern needs a conceptual map and implementation path, not just file names.
+
+### What worked
+- Reframing pi-launcher as a compiler made the design much clearer: YAML -> Profile -> ResolvedProfile -> ValidationReport -> LaunchPlan -> pi process.
+- The Glazed skill clarified that `validate` should be a row-emitting Glazed command, while `run` can be custom Cobra because it usually hands the terminal to pi.
+
+### What didn't work
+- N/A. This was a documentation/design pass.
+
+### What I learned
+- The current repo has not been de-templatized; `XXX` still appears in module path, binary path, and command directory.
+- The implementation guide must start with renaming/de-template work before package design.
+
+### What was tricky to build
+- The subtle point is that not every CLI command should be forced into a Glazed row-emitting command. `run` is fundamentally an interactive process launcher; `validate` is a structured report generator.
+
+### What warrants a second pair of eyes
+- The proposed schema flattens `provider`, `model`, and `thinking` to top-level fields. This is cleaner, but the team should confirm they prefer this over the nested model object from the previous plan.
+- The markdown-or-literal rule (`*.md` means read file, otherwise literal string) is intentionally simple but has edge cases.
+
+### What should be done in the future
+- Use `02-mvp-plan-review-and-implementation-guide.md` as the implementation source of truth.
+- Update `tasks.md` if the team accepts the refined schema and package layout.
+- Start implementation by de-templatizing the repository.
+
+### Code review instructions
+- Start with `design-doc/02-mvp-plan-review-and-implementation-guide.md`.
+- Review the sections: "Review of the Existing MVP Plan", "Reframed Product Definition", "Recommended MVP Schema", "Go Package Design", and "Glazed / Cobra Command Design".
+
+### Technical details
+- New doc: `ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/design-doc/02-mvp-plan-review-and-implementation-guide.md`
+- Glazed root reference: `/home/manuel/workspaces/2026-06-04/pi-launcher/glazed/cmd/glaze/main.go`
+- Current template entrypoint: `/home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/cmd/XXX/main.go`
