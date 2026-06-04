@@ -250,3 +250,14 @@ Step 23: Remove extensions.paths in favor of extensions.sources
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/generate.go — Extension generation uses sources only
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/profile/types.go — Separate ExtensionBlock without paths
 
+
+## 2026-06-04
+
+Step 24: Switch default examples/docs to openai-codex gpt-5.3-codex-spark
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/README.md — Default provider/model updated
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/examples — Example profiles now default to openai-codex/gpt-5.3-codex-spark
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/doc — Embedded help docs updated
+

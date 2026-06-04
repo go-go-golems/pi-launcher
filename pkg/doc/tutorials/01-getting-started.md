@@ -74,7 +74,7 @@ Create a file named `quickstart.yaml`:
 
 ```yaml
 name: quickstart
-model: glm-5.1
+model: gpt-5.3-codex-spark
 mode: print
 session:
   noSession: true

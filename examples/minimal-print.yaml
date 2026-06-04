@@ -10,26 +10,12 @@
 name: minimal-print
 
 # provider maps to pi's --provider flag.
-# The examples default to Umans because that is the preferred provider for this
-# repository's workflows.
-provider: umans
+# The examples default to OpenAI Codex for this repository's workflows.
+provider: openai-codex
 
 # model maps to pi's --model flag.
-# glm-5.1 is the default model used by these examples.
-model: glm-5.1
-
-# extensions.sources maps to pi's --extension/-e source flag.
-# The Umans provider package is loaded temporarily for this run.
-extensions:
-  discovery: true
-  sources:
-    - npm:pi-provider-umans
-
-# mode controls how pi is launched.
-# - interactive or omitted: no mode flag, pi owns the terminal UI
-# - print: --print, useful for one-shot prompt output
-# - json: --mode json, useful for structured single-response integrations
-# - rpc: --mode rpc, useful for RPC server integrations
+# gpt-5.3-codex-spark is the default model used by these examples.
+model: gpt-5.3-codex-spark
 mode: print
 
 # session maps to pi's session flags.

@@ -81,12 +81,12 @@ cat "$tmpdir/argv.txt"
 
 ```yaml
 name: reviewer
-provider: umans
-model: glm-5.1
+provider: openai-codex
+model: gpt-5.3-codex-spark
 thinking: medium
 
 scopedModels:
-  - umans/glm-5.1
+  - openai-codex/gpt-5.3-codex-spark
   - gpt-4o
 
 tools:
@@ -102,7 +102,6 @@ extensions:
   discovery: false
   sources:
     - ./extensions/review-gate.ts
-    - npm:pi-provider-umans
 
 skills:
   discovery: true

@@ -4,8 +4,8 @@
 # exist in examples/assets. This profile should validate successfully.
 
 name: local-resources
-provider: umans
-model: glm-5.1
+provider: openai-codex
+model: gpt-5.3-codex-spark
 mode: print
 
 # extensions.sources entries are passed with repeated --extension flags.
@@ -16,7 +16,6 @@ extensions:
   discovery: false
   sources:
     - ./assets/extensions/review-gate.ts
-    - npm:pi-provider-umans
 
 # skills.paths entries are local skill files/directories passed with repeated
 # --skill flags. discovery: false emits --no-skills.

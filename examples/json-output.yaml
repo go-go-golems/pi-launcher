@@ -3,19 +3,8 @@
 # Use this for non-interactive integrations that expect structured model output.
 
 name: json-output
-provider: umans
-model: glm-5.1
-
-# extensions.sources maps to pi's --extension/-e source flag.
-# The Umans provider package is loaded temporarily for this run.
-extensions:
-  discovery: true
-  sources:
-    - npm:pi-provider-umans
-
-# mode: json emits --mode json.
-# Use print for plain one-shot output, rpc for RPC mode, and interactive/omitted
-# for the default terminal UI.
+provider: openai-codex
+model: gpt-5.3-codex-spark
 mode: json
 
 # systemPrompt can be a Markdown file. This example asks the model to return

@@ -8,12 +8,12 @@
 name: review
 
 # provider -> --provider.
-# Use the provider name accepted by pi. These examples default to Umans.
-provider: umans
+# Use the provider name accepted by pi. These examples default to OpenAI Codex.
+provider: openai-codex
 
 # model -> --model.
-# This repository's examples default to glm-5.1.
-model: glm-5.1
+# This repository's examples default to gpt-5.3-codex-spark.
+model: gpt-5.3-codex-spark
 
 # thinking -> --thinking.
 # Allowed values are: off, minimal, low, medium, high, xhigh.
@@ -23,7 +23,7 @@ thinking: medium
 # scopedModels -> --models as a comma-joined list.
 # These are the models visible for in-session model switching in pi.
 scopedModels:
-  - umans/glm-5.1
+  - openai-codex/gpt-5.3-codex-spark
   - openai/gpt-4o
 
 # tools -> --tools as a comma-joined allow-list.
@@ -43,15 +43,6 @@ excludeTools:
 # discovery omitted: preserve pi default discovery behavior.
 # discovery: true: preserve/allow discovery; no explicit flag is emitted.
 # discovery: false: emit --no-extensions, then add sources with --extension.
-extensions:
-  discovery: true
-  # sources are passed as repeated --extension flags.
-  # This loads the Umans provider package for the current run.
-  sources:
-    - npm:pi-provider-umans
-
-# skills controls pi skill discovery and local skill paths.
-# discovery: false would emit --no-skills.
 skills:
   discovery: true
   paths: []

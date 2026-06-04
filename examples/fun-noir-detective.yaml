@@ -4,20 +4,8 @@
 # and very precise technical evidence.
 
 name: fun-noir-detective
-provider: umans
-model: glm-5.1
-
-# extensions.sources maps to pi's --extension/-e source flag.
-# The Umans provider package is loaded temporarily for this run.
-extensions:
-  discovery: true
-  sources:
-    - npm:pi-provider-umans
-
-# interactive mode is selected by omitting mode. pi-launcher emits no mode flag,
-# leaving pi in its default terminal UI for a longer investigation.
-
-# thinking: high maps to --thinking high for deeper bug investigation.
+provider: openai-codex
+model: gpt-5.3-codex-spark
 thinking: high
 
 # systemPrompt loads the detective persona from Markdown.
@@ -27,10 +15,10 @@ systemPrompt: ./assets/prompts/noir-detective.md
 # AGENTS.md. This is useful for investigations that need project conventions.
 contextFiles: true
 
-# scopedModels maps to --models. Keep glm-5.1 first, with an alternate model
+# scopedModels maps to --models. Keep gpt-5.3-codex-spark first, with an alternate model
 # available inside pi if model switching is desired.
 scopedModels:
-  - umans/glm-5.1
+  - openai-codex/gpt-5.3-codex-spark
   - openai/gpt-4o
 
 # Resource discovery stays enabled, and a noir theme placeholder is added.

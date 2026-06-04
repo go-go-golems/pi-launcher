@@ -7,8 +7,8 @@
 name: fun-clown-coach
 
 # provider/model map to --provider and --model.
-provider: umans
-model: glm-5.1
+provider: openai-codex
+model: gpt-5.3-codex-spark
 
 # mode: print emits --print for a one-shot, shareable clown response.
 mode: print
@@ -19,10 +19,6 @@ skills:
 
 extensions:
   discovery: false
-  # sources are passed as repeated --extension flags.
-  # This loads the Umans provider package for the current run.
-  sources:
-    - npm:pi-provider-umans
 
 # thinking maps to --thinking. medium keeps the profile thoughtful without
 # making the example too heavyweight.

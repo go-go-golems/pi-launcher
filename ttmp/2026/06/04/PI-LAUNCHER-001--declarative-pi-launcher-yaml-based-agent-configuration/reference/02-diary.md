@@ -1307,3 +1307,56 @@ Removed `extensions.paths` from the accepted schema and migrated examples/docs t
 
 ### Technical details
 - Commands run: `for f in examples/*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json >/dev/null; done && make lint test`.
+
+## Step 24: Switch Default Examples to OpenAI Codex GPT-5.3 Codex Spark
+
+Updated the default provider/model used in examples and user-facing docs to `provider: openai-codex` and `model: gpt-5.3-codex-spark`. Also removed the old Umans provider package source from default examples, since it no longer matches the requested provider/model pair.
+
+### Prompt Context
+
+**User prompt (verbatim):** "Actually update to use provider openai-codex and model gpt-5.3-codex-spark per default."
+
+**Assistant interpretation:** Replace the previous Umans/GLM defaults in examples and documentation with the new OpenAI Codex provider and model.
+
+**Inferred user intent:** Make copied profiles use the preferred current provider/model without additional edits.
+
+**Commit (code):** TBD
+
+### What I did
+- Updated all example YAML profiles to `provider: openai-codex` and `model: gpt-5.3-codex-spark`.
+- Updated scoped model examples to use `openai-codex/gpt-5.3-codex-spark`.
+- Removed the old provider-package source from default examples and docs.
+- Kept `examples/package-sources.yaml` as a package-source demonstration, without the old provider package.
+- Updated README and embedded help docs.
+- Scrubbed the old package name from tests, replacing it with a neutral `npm:example-pi-package` where package-source mechanics are tested.
+- Validated all examples and ran `make lint test`.
+
+### Why
+- The examples are intended to be copied. The default provider/model should match the user's preferred workflow.
+- Loading the previous provider package would be misleading after switching providers.
+
+### What worked
+- All examples validate successfully with the new provider/model strings.
+- The Makefile gate passes.
+
+### What didn't work
+- A broad string replacement briefly changed the word `humans` to `hopenai-codex` in one comment and converted the old package name to a likely nonexistent OpenAI Codex package. I corrected both before validation and commit.
+
+### What I learned
+- Provider/model replacement should be token-aware; plain substring replacement is risky when provider names are common words or substrings.
+
+### What was tricky to build
+- The examples had both top-level defaults and package-loading examples. I needed to update defaults while not implying that OpenAI Codex requires a provider package source.
+
+### What warrants a second pair of eyes
+- Confirm the scoped model string `openai-codex/gpt-5.3-codex-spark` is the desired format for pi's `--models` list.
+
+### What should be done in the future
+- Add `make validate-examples` so example validation is an explicit reusable target.
+
+### Code review instructions
+- Search for `umans`, `glm-5.1`, and `pi-provider-umans`; only the ordinary word `humans` should remain if present.
+- Validate all examples and run `make lint test`.
+
+### Technical details
+- Commands run: `for f in examples/*.yaml; do GOWORK=off go run ./cmd/pi-launcher validate "$f" --output json >/dev/null; done && make lint test`.

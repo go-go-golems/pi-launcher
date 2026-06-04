@@ -43,7 +43,7 @@ func TestResolveProfilePathsAreRelativeToProfileDir(t *testing.T) {
 func TestResolveProfileExtensionSources(t *testing.T) {
 	dir := t.TempDir()
 	profilePath := filepath.Join(dir, "profile.yaml")
-	p := &Profile{Extensions: &ExtensionBlock{Sources: []string{"npm:pi-provider-umans", "./local-package"}}}
+	p := &Profile{Extensions: &ExtensionBlock{Sources: []string{"npm:example-pi-package", "./local-package"}}}
 
 	r, err := ResolveProfile(profilePath, p)
 	if err != nil {
@@ -52,7 +52,7 @@ func TestResolveProfileExtensionSources(t *testing.T) {
 	if len(r.ExtensionSources) != 2 {
 		t.Fatalf("expected 2 sources, got %#v", r.ExtensionSources)
 	}
-	if r.ExtensionSources[0] != "npm:pi-provider-umans" {
+	if r.ExtensionSources[0] != "npm:example-pi-package" {
 		t.Fatalf("expected npm source to pass through, got %q", r.ExtensionSources[0])
 	}
 	wantLocal := filepath.Join(dir, "local-package")
@@ -162,7 +162,7 @@ func TestValidateResolvedProfileExtensionSources(t *testing.T) {
 	r := &ResolvedProfile{
 		Raw:              &Profile{},
 		ProfilePath:      filepath.Join(dir, "profile.yaml"),
-		ExtensionSources: []string{"npm:pi-provider-umans", localSource, filepath.Join(dir, "missing-package")},
+		ExtensionSources: []string{"npm:example-pi-package", localSource, filepath.Join(dir, "missing-package")},
 	}
 
 	report := ValidateResolvedProfile(r)

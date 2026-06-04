@@ -7,17 +7,17 @@
 name: review-interactive
 
 # provider -> --provider.
-provider: umans
+provider: openai-codex
 
 # model -> --model.
-model: glm-5.1
+model: gpt-5.3-codex-spark
 
 # thinking -> --thinking. Allowed: off, minimal, low, medium, high, xhigh.
 thinking: medium
 
 # scopedModels -> --models. Use provider/model strings accepted by pi.
 scopedModels:
-  - umans/glm-5.1
+  - openai-codex/gpt-5.3-codex-spark
   - openai/gpt-4o
 
 # tools -> --tools. Keep the interactive review focused on read-only repo tools.
@@ -33,12 +33,6 @@ excludeTools:
 
 # Resource blocks preserve discovery when discovery is true or omitted.
 # Set discovery: false to disable default discovery for that resource type.
-extensions:
-  discovery: true
-  # sources are passed as repeated --extension flags.
-  # This loads the Umans provider package for the current run.
-  sources:
-    - npm:pi-provider-umans
 skills:
   discovery: true
   paths: []

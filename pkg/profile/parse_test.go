@@ -57,7 +57,7 @@ extensions:
   discovery: false
   sources:
     - ./extensions/review-gate.ts
-    - npm:pi-provider-umans
+    - npm:example-pi-package
 skills:
   discovery: false
   paths:

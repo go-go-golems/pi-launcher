@@ -4,15 +4,8 @@
 # technical edits accurate and readable.
 
 name: fun-pirate-docs
-provider: umans
-model: glm-5.1
-
-# extensions.sources maps to pi's --extension/-e source flag.
-# The Umans provider package is loaded temporarily for this run.
-extensions:
-  discovery: true
-  sources:
-    - npm:pi-provider-umans
+provider: openai-codex
+model: gpt-5.3-codex-spark
 mode: print
 
 # systemPrompt uses a local Markdown prompt file. The persona asks for a light

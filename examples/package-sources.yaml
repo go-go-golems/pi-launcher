@@ -5,8 +5,8 @@
 # skills, prompt templates, and themes through the package's pi manifest.
 
 name: package-sources
-provider: umans
-model: glm-5.1
+provider: openai-codex
+model: gpt-5.3-codex-spark
 mode: print
 
 # extensions.sources maps to repeated --extension flags.
@@ -18,7 +18,6 @@ extensions:
   sources:
     - npm:@thesethrose/pi-zai-provider
     - npm:@alexanderfortin/pi-zai-usage
-    - npm:pi-provider-umans
 
 # What about skills?
 # - For a local skill directory/file, use skills.paths and pi-launcher emits
