@@ -382,3 +382,74 @@ Wrote a concise playbook addressed to the "little brother" planner. The playbook
 
 ### Technical details
 - New doc path: `ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/playbook/01-how-to-write-better-analysis-and-design-plans.md`
+
+## Step 8: Add Complete Research Logbook Including Planning Artifacts
+
+Created an expanded research logbook that includes both external resources and ticket-local planning artifacts, including the original plan, the MVP revision, the critique guide, task list, diary, postmortem, playbook, gists, and GitHub issue. This explicitly answers the user's request to include the "little brother's" thinking/reading/analyzing as represented by the available planning artifacts, without exposing hidden chain-of-thought.
+
+### Prompt Context
+
+**User prompt (verbatim):** "Create a research logbook document in the ticket that allows us to keep track of which resources    
+ are useful / out of date / need updating .                                                          
+                                                                                                      
+ For all the documents and external resources you read, list:                                        
+                                                                                                      
+ - what you were researching                                                                         
+ - what you were looking for in this document in particular                                          
+ - why you chose it
+ - how you found the resource itself
+ - what you found useful in the document                                                             
+ - what you didn't find useful                                                                       
+ - what is out of date / what was wrong                                                              
+ - what would need updating.                                                                         
+                                                                                                      
+ Store in ticket and upload to remarkable.     
+
+
+---
+
+Since you have access to all of your little brother's thinking and reading and analyzing, include those as well."
+
+**Assistant interpretation:** Create a comprehensive logbook covering every external source plus the ticket's internal planning artifacts and conclusions.
+
+**Inferred user intent:** Preserve resource quality metadata and decision provenance so future implementers know what to trust and what has been superseded.
+
+**Commit (code):** TBD
+
+### What I did
+- Created `reference/04-complete-research-logbook-including-planning-artifacts.md`.
+- Included 32 entries covering external docs, prior art, repo files, Glazed references, ticket docs, gists, and GitHub issue #39.
+- Added a quick status table and source hierarchy for implementation.
+- Noted that hidden chain-of-thought is not exposed; only available artifacts, prompts, observations, and decisions are summarized.
+- Related the logbook to key ticket and external files.
+- Updated changelog.
+
+### Why
+- The first research logbook covered external sources but not the planning documents created later.
+- Future readers need to know that the original design doc is useful history but not the current implementation source of truth.
+
+### What worked
+- The artifact hierarchy is now explicit: use doc 02 as the implementation guide, not doc 01 alone.
+- The logbook calls out that `tasks.md` needs schema alignment before coding.
+
+### What didn't work
+- N/A.
+
+### What I learned
+- A complete logbook should include local planning artifacts, not just external research sources.
+
+### What was tricky to build
+- Balancing completeness with clarity. The document is longer than the original logbook but now reflects the full ticket history.
+
+### What warrants a second pair of eyes
+- Whether `tasks.md` should immediately be rewritten to match doc 02's refined schema.
+
+### What should be done in the future
+- Use `reference/04-complete-research-logbook-including-planning-artifacts.md` when resuming implementation.
+- Update it if tasks or schema decisions change.
+
+### Code review instructions
+- Review the quick status table and "What Should Drive Implementation Now" section first.
+
+### Technical details
+- New doc path: `ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/reference/04-complete-research-logbook-including-planning-artifacts.md`

@@ -71,3 +71,12 @@ Step 7: Add concise playbook for writing better analysis and design plans
 
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/playbook/01-how-to-write-better-analysis-and-design-plans.md — New concise analysis/design playbook
 
+
+## 2026-06-04
+
+Step 8: Add complete research logbook including external resources and ticket-local planning artifacts
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/ttmp/2026/06/04/PI-LAUNCHER-001--declarative-pi-launcher-yaml-based-agent-configuration/reference/04-complete-research-logbook-including-planning-artifacts.md — Expanded resource and planning artifact logbook
+
