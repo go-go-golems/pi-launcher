@@ -182,3 +182,13 @@ Step 17: Add embedded getting-started and user-guide Glazed help entries
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/doc/topics/02-user-guide.md — User guide help topic
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/doc/tutorials/01-getting-started.md — Getting started help tutorial
 
+
+## 2026-06-04
+
+Step 18: Fix GOWORK=off lint/test by tidying module sums for Glazed dependencies
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/go.mod — Direct and transitive dependencies after GOWORK=off tidy
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/go.sum — Checksums required for GOWORK=off lint/test
+

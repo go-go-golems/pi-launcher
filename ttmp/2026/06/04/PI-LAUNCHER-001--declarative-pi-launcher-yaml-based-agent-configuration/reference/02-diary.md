@@ -961,3 +961,73 @@ Added the two broader Glazed help entries that were missing from the binary. Pre
 
 ### Technical details
 - Commands run: `gofmt -w pkg/doc/doc.go pkg/app/root.go && go test ./... && go run ./cmd/pi-launcher help getting-started | head -30 && go run ./cmd/pi-launcher help user-guide | head -30`.
+
+## Step 18: Fix `GOWORK=off` Lint/Test Dependency Metadata
+
+Fixed the `make lint test` failure reported by the user. The implementation had been validated mostly in the repository workspace, where the local `glazed` checkout supplied dependency metadata. The Makefile intentionally runs lint and tests with `GOWORK=off`, which exposed missing `go.sum` entries for transitive Glazed packages.
+
+### Prompt Context
+
+**User prompt (verbatim):** "❯ make lint test        
+GOWORK=off golangci-lint run -v
+INFO golangci-lint has version 2.4.0 built with go1.26.1 from (unknown, modified: ?, mod sum: \"h1:qz6O6vr7kVzXJqyvHjHSz5fA3D+PM8v96QU5gxZCNWM=\") on (unknown) 
+INFO [config_reader] Config search paths: [./ /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher /home/manuel/workspaces/2026-06-04/pi-launcher /home/manuel/workspaces/2026-06-04 /home/manuel/workspaces /home/manuel /home /] 
+INFO [config_reader] Used config file .golangci.yml 
+INFO [config_reader] Module name \"github.com/go-go-golems/pi-launcher\" 
+INFO maxprocs: Leaving GOMAXPROCS=8: CPU quota undefined 
+INFO [goenv] Read go env for 5.305917ms: map[string]string{\"GOCACHE\":\"/home/manuel/.cache/go-build\", \"GOROOT\":\"/home/manuel/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.4.linux-amd64\"} 
+INFO [lintersdb] Active 9 linters: [errcheck exhaustive gofmt govet ineffassign nonamedreturns predeclared staticcheck unused] 
+INFO [loader] Go packages loading at mode 8767 (compiled_files|deps|files|imports|name|types_sizes|exports_file) took 160.687627ms 
+INFO [runner/filename_unadjuster] Pre-built 0 adjustments in 1.484919ms 
+INFO [linters_context/goanalysis] analyzers took 6.389573938s with top 10 stages: buildir: 4.201660924s, exhaustive: 589.016139ms, ctrlflow: 300.54112ms, inspect: 267.309791ms, printf: 244.283702ms, fact_deprecated: 116.708534ms, fact_purity: 105.049671ms, SA5012: 81.830708ms, nilness: 79.888096ms, typedness: 53.962555ms 
+WARN [runner] Can't run linter goanalysis_metalinter: inspect: failed to load package help: could not load export data: no export data for \"github.com/go-go-golems/glazed/pkg/help\" 
+INFO [runner/exclusion_rules] Skipped 0 issues by rules: [Text: \"SA1019: cli.CreateProcessorLegacy\", Linters: \"staticcheck\"] 
+INFO [runner] processing took 6.66µs with stages: exclusion_rules: 4.318µs, max_same_issues: 361ns, exclusion_paths: 331ns, path_absoluter: 250ns, nolint_filter: 235ns, diff: 148ns, fixer: 121ns, severity-rules: 119ns, path_relativity: 117ns, source_code: 113ns, filename_unadjuster: 113ns, sort_results: 111ns, max_from_linter: 57ns, path_shortener: 32ns, max_per_file_from_linter: 31ns, uniq_by_line: 31ns, invalid_issue: 30ns, cgo: 30ns, generated_file_filter: 30ns 
+INFO [runner] linters took 1.649756576s with stages: goanalysis_metalinter: 1.649720806s 
+ERRO Running error: can't run linter goanalysis_metalinter
+inspect: failed to load package help: could not load export data: no export data for \"github.com/go-go-golems/glazed/pkg/help\" 
+make: *** [Makefile:17: lint] Error 3 ?"
+
+**Assistant interpretation:** Diagnose and fix the Makefile lint/test failure under `GOWORK=off`.
+
+**Inferred user intent:** Ensure the repository passes its standard local quality gate without relying on the surrounding Go workspace.
+
+**Commit (code):** TBD
+
+### What I did
+- Reproduced the workspace difference with `go env GOWORK GOMOD GOVERSION` and `GOWORK=off go test ./...`.
+- Confirmed `GOWORK=off` used `github.com/go-go-golems/glazed v1.3.6` from the module cache rather than the local workspace checkout.
+- Ran `GOWORK=off go mod tidy`.
+- Reran `make lint test` successfully.
+- Updated changelog.
+
+### Why
+- The Makefile explicitly uses `GOWORK=off` for lint and tests, so the module must be self-contained through `go.mod` and `go.sum`.
+
+### What worked
+- `GOWORK=off go mod tidy` added the missing checksums and promoted direct imports (`glazed`, `cobra`, `yaml.v3`) into the direct require block.
+- `make lint test` completed with `0 issues` and all tests passing.
+
+### What didn't work
+- Earlier `go test ./...` runs passed because they used the parent `go.work`, hiding missing module sums.
+
+### What I learned
+- For repositories with a parent workspace, always run the Makefile target as written before declaring the final gate clean.
+
+### What was tricky to build
+- The lint error presented as missing export data for `github.com/go-go-golems/glazed/pkg/help`, but the actionable cause was incomplete module sums for Glazed transitive imports when the workspace was disabled.
+
+### What warrants a second pair of eyes
+- The `go.mod` indirect dependency list grew substantially because Glazed pulls in help/rendering/output dependencies. This is expected for a self-contained `GOWORK=off` module, but worth reviewing.
+
+### What should be done in the future
+- Keep using `make lint test` as the final validation command, not only `go test ./...`.
+
+### Code review instructions
+- Review `go.mod` and `go.sum` only.
+- Validate with `make lint test`.
+
+### Technical details
+- Failing command from user: `make lint test`.
+- Fix command: `GOWORK=off go mod tidy`.
+- Validation command: `make lint test`.
