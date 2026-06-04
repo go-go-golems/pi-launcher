@@ -80,13 +80,13 @@
 
 ## Phase 5: `validate` Command
 
-- [ ] Implement `pkg/commands/validate.go` as a Glazed row-emitting command
-- [ ] Define settings with `glazed` tags for `profile` and `strict`
-- [ ] Emit one row per validation finding with fields: severity, code, field, path, message
-- [ ] Emit an `ok` row when there are no findings
-- [ ] Return non-zero on errors; with `--strict`, return non-zero on warnings too
-- [ ] Build the command with `cli.BuildCobraCommandFromCommand`
-- [ ] Add command tests or integration smoke for human and JSON output
+- [x] Implement `pkg/commands/validate.go` as a Glazed row-emitting command
+- [x] Define settings with `glazed` tags for `profile` and `strict`
+- [x] Emit one row per validation finding with fields: severity, code, field, path, message
+- [x] Emit an `ok` row when there are no findings
+- [x] Return non-zero on errors; with `--strict`, return non-zero on warnings too
+- [x] Build the command with `cli.BuildCobraCommandFromCommand`
+- [x] Add command tests or integration smoke for human and JSON output
 
 ## Phase 6: `run` Command
 

@@ -136,3 +136,14 @@ Step 13: Phase 4 deterministic launch plan generation and dry-run rendering with
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/generate_test.go — Launch plan tests
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/plan.go — LaunchPlan model
 
+
+## 2026-06-04
+
+Step 14: Phase 5 Glazed validate command with structured findings and tests
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/app/root.go — Registered validate command
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/commands/validate.go — Glazed validate command
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/commands/validate_test.go — Validate command helper tests
+

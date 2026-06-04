@@ -731,3 +731,59 @@ Implemented the third compiler stage: `ResolvedProfile` to deterministic `Launch
 
 ### Technical details
 - Commands run: `gofmt -w pkg/launch/plan.go pkg/launch/generate.go pkg/launch/dryrun.go pkg/launch/generate_test.go && go test ./...`
+
+## Step 14: Phase 5 Implementation — Glazed `validate` Command
+
+Implemented `pi-launcher validate` as a Glazed row-emitting command. It parses a local YAML profile, resolves paths, validates the resolved profile, emits one row per finding, and emits a single `ok` row for valid profiles. It is registered on the root command and supports Glazed output formats such as JSON.
+
+### Prompt Context
+
+**User prompt (verbatim):** (same as Step 9)
+
+**Assistant interpretation:** Wire the validation report into a user-facing Glazed command.
+
+**Inferred user intent:** Make profile validation usable from the CLI and CI before adding process execution.
+
+**Commit (code):** TBD
+
+### What I did
+- Added `pkg/commands/validate.go` with `ValidateCommand`, settings, `RunIntoGlazeProcessor`, `BuildValidationReport`, row conversion, and severity counting.
+- Registered the validate command in `pkg/app/root.go` with `cli.BuildCobraCommandFromCommand`.
+- Added `pkg/commands/validate_test.go` for valid profile, missing path, row conversion, and severity counting.
+- Ran `go test ./...` and `go build ./cmd/pi-launcher` successfully.
+- Ran a smoke test: `go run ./cmd/pi-launcher validate "$tmpdir/profile.yaml" --output json`, which emitted an `ok` row.
+- Checked off Phase 5 tasks and updated changelog.
+
+### Why
+- Validation is structured data, so it fits Glazed output well.
+- A standalone validate command catches bad profiles before `run` can spawn pi.
+
+### What worked
+- The existing `Finding` model mapped cleanly into Glazed rows.
+- Glazed JSON output works for valid profiles.
+
+### What didn't work
+- Test initially used `Row.Get` as a single-value function. Glazed rows use an ordered map where `Get` returns `(value, present)`. Fixed the test.
+
+### What I learned
+- Command helpers should be separately testable from Glazed execution. `BuildValidationReport`, `FindingRow`, and `CountSeverity` make that possible.
+
+### What was tricky to build
+- Returning an error after emitting rows may affect how Glazed displays rows on invalid profiles. This needs smoke testing with invalid profiles during final test phase.
+
+### What warrants a second pair of eyes
+- Whether parse errors should also be rendered as structured rows rather than returned as plain errors.
+- Whether `validate` should always exit non-zero on warnings or only with `--strict`; current behavior is only `--strict`.
+
+### What should be done in the future
+- Implement `run` as custom Cobra and reuse `BuildValidationReport`/profile resolution.
+- Add invalid-profile CLI smoke tests.
+
+### Code review instructions
+- Review `pkg/commands/validate.go` for Glazed command structure.
+- Review `pkg/app/root.go` command registration.
+- Validate with `go run ./cmd/pi-launcher validate <profile> --output json`.
+
+### Technical details
+- Commands run: `gofmt -w pkg/commands/validate.go pkg/commands/validate_test.go pkg/app/root.go && go test ./... && go build ./cmd/pi-launcher && rm -f pi-launcher`
+- Smoke: `go run ./cmd/pi-launcher validate "$tmpdir/profile.yaml" --output json`
