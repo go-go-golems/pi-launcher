@@ -90,14 +90,14 @@
 
 ## Phase 6: `run` Command
 
-- [ ] Implement `pkg/commands/run.go` as custom Cobra command, not forced Glazed row output
-- [ ] Accept `run <profile.yaml> [prompt...]`
-- [ ] Add `--dry-run`, `--verbose`, `--pi`, and `--cwd` flags if useful
-- [ ] Parse, resolve, validate, and generate launch plan
-- [ ] On validation errors, print clear findings and do not spawn pi
-- [ ] In dry-run, print executable, cwd, argv vector, and shell-safe command
-- [ ] In normal mode, spawn pi with inherited stdin/stdout/stderr via `os/exec.CommandContext`
-- [ ] Return pi's exit status appropriately
+- [x] Implement `pkg/commands/run.go` as custom Cobra command, not forced Glazed row output
+- [x] Accept `run <profile.yaml> [prompt...]`
+- [x] Add `--dry-run`, `--verbose`, `--pi`, and `--cwd` flags if useful
+- [x] Parse, resolve, validate, and generate launch plan
+- [x] On validation errors, print clear findings and do not spawn pi
+- [x] In dry-run, print executable, cwd, argv vector, and shell-safe command
+- [x] In normal mode, spawn pi with inherited stdin/stdout/stderr via `os/exec.CommandContext`
+- [x] Return pi's exit status appropriately
 - [ ] Add integration test using a mock `pi` executable earlier in PATH
 
 ## Phase 7: Examples, Help, and tmux Smoke Tests

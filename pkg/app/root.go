@@ -40,6 +40,7 @@ func NewRootCommand() (*cobra.Command, error) {
 		return nil, err
 	}
 	rootCmd.AddCommand(validateCobraCmd)
+	rootCmd.AddCommand(commands.NewRunCobraCommand())
 
 	return rootCmd, nil
 }

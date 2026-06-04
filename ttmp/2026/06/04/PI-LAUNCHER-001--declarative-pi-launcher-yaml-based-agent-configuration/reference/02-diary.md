@@ -787,3 +787,62 @@ Implemented `pi-launcher validate` as a Glazed row-emitting command. It parses a
 ### Technical details
 - Commands run: `gofmt -w pkg/commands/validate.go pkg/commands/validate_test.go pkg/app/root.go && go test ./... && go build ./cmd/pi-launcher && rm -f pi-launcher`
 - Smoke: `go run ./cmd/pi-launcher validate "$tmpdir/profile.yaml" --output json`
+
+## Step 15: Phase 6 Implementation — Custom Cobra `run` Command
+
+Implemented `pi-launcher run` as a custom Cobra command rather than forcing it through Glazed row output. The command parses, resolves, validates, and generates a launch plan. It either prints a dry-run plan or executes pi with inherited terminal stdio.
+
+### Prompt Context
+
+**User prompt (verbatim):** (same as Step 9)
+
+**Assistant interpretation:** Wire the launch compiler into an executable command while preserving interactive subprocess behavior.
+
+**Inferred user intent:** Make the MVP actually launch pi while keeping validation and dry-run safety.
+
+**Commit (code):** TBD
+
+### What I did
+- Added `pkg/launch/exec.go` with `ExecuteLaunchPlan` using `exec.CommandContext` and inherited stdio.
+- Added `pkg/commands/run.go` with custom Cobra command, `--dry-run`, `--verbose`, `--pi`, and `--cwd` flags.
+- Added `BuildLaunchPlan` helper reused by tests.
+- Added `PrintFindings` helper for validation errors before spawn.
+- Registered `run` on the root command.
+- Added `pkg/commands/run_test.go` for valid plan generation, validation findings, and finding formatting.
+- Ran `gofmt`, `go test ./...`, and `go build ./cmd/pi-launcher` successfully.
+- Smoke-tested dry-run with `go run ./cmd/pi-launcher run "$tmpdir/profile.yaml" --dry-run "hello world"`.
+- Checked off implemented Phase 6 tasks and updated changelog.
+
+### Why
+- `run` usually hands the terminal to pi, so custom Cobra is the right fit.
+- Dry-run must be available before execution for review and safety.
+
+### What worked
+- The existing profile and launch packages made the command implementation thin.
+- Dry-run output is understandable and shell-safe.
+
+### What didn't work
+- N/A. The command compiled and dry-run worked on the first smoke.
+
+### What I learned
+- Separating `BuildLaunchPlan` from Cobra flag handling makes the command easier to test.
+
+### What was tricky to build
+- Preserving pi's interactive behavior means `run` cannot be treated like a normal structured-output command.
+
+### What warrants a second pair of eyes
+- Whether local `--verbose` should coexist with Glazed/logging flags long-term. It currently works in smoke tests.
+- Whether `--pi` should default to `pi` or search PATH during validation.
+
+### What should be done in the future
+- Add examples and tmux/mock-pi integration tests.
+- Verify invalid-profile CLI behavior displays findings before returning non-zero.
+
+### Code review instructions
+- Review `pkg/commands/run.go` and `pkg/launch/exec.go`.
+- Validate with `go run ./cmd/pi-launcher run <profile> --dry-run "prompt"`.
+- Run `go test ./...`.
+
+### Technical details
+- Commands run: `gofmt -w pkg/commands/run.go pkg/commands/run_test.go pkg/app/root.go pkg/launch/exec.go && go test ./... && go build ./cmd/pi-launcher && rm -f pi-launcher`
+- Smoke: `go run ./cmd/pi-launcher run "$tmpdir/profile.yaml" --dry-run "hello world"`

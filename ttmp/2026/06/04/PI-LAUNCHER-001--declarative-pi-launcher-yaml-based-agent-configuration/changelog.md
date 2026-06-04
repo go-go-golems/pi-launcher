@@ -147,3 +147,15 @@ Step 14: Phase 5 Glazed validate command with structured findings and tests
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/commands/validate.go — Glazed validate command
 - /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/commands/validate_test.go — Validate command helper tests
 
+
+## 2026-06-04
+
+Step 15: Phase 6 custom Cobra run command with dry-run and subprocess execution
+
+### Related Files
+
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/app/root.go — Registered run command
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/commands/run.go — Custom run command
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/commands/run_test.go — Run helper tests
+- /home/manuel/workspaces/2026-06-04/pi-launcher/pi-launcher/pkg/launch/exec.go — Subprocess executor
+
